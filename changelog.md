@@ -1,5 +1,10 @@
 # StudyNet Changelog
 
+## v2026-12-08-v4 (Calmer Non-stop algebra; custom 404)
+- Non-stop algebra learning path is now one skill at a time (no older skills mixed in), with a "n of 3 in a row" counter, a pause screen between skills and parts, and a one-line header. Mixed practice moved into "See the whole course".
+- New `404.html` (GitHub Pages serves it for missing addresses; a `<base>` keeps links working at any depth). Locked secret pages (`business.html`, the Non-stop course link) now show it instead of the dashboard.
+- Cache v71, assets ?v=61.
+
 ## v2026-12-08-v3 (Maths: word problems; hidden Non-stop algebra course)
 - New skill `wordProb` (7 original story types: fixed charge + rate, number puzzles, consecutive numbers, perimeter, "at most" inequalities, area quadratics, ages), new Word problems topic and notes, 4 exam-bank items. Self-test: 31 skills x 300 seeds, 0 failures.
 - `nonstop.js`: hidden "Non-stop algebra" topic, unlocked by "^^" in the profile name. Lesson (notes) per part, then an endless adaptive stream: the current skill until 3 in a row, earlier skills mixed back in (weakest most), wrong or helped answers come straight back. Mixed exam mode and single-skill focus.

@@ -11,7 +11,7 @@ A public, static PWA of revision activities for Irish **Junior Cycle** students.
   - Gaeilge, Français and History: 1st and 2nd Year.
   - Geography, Science, Maths and English: 2nd Year only.
   - Deutsch and Español are "Coming soon".
-  - **Business** (2nd Year) is a secret subject: no choice subjects are listed, but Business unlocks when the profile name contains the cheat code `$$` (or `€€`). `SN.secretUnlocked(p, id)` decides (codes in `SN.SECRETS`); `SN.saveProfile` notices the first unlock and `SN.playUnlock` shows the unlock animation after the reload. `business.html` sends locked visitors home. Don't mention it in the What's new dialog.
+  - **Business** (2nd Year) is a secret subject: no choice subjects are listed, but Business unlocks when the profile name contains the cheat code `$$` (or `€€`). `SN.secretUnlocked(p, id)` decides (codes in `SN.SECRETS`); `SN.saveProfile` notices the first unlock and `SN.playUnlock` shows the unlock animation after the reload. `business.html` sends locked visitors to `404.html`. Don't mention it in the What's new dialog.
   - **Non-stop algebra** (`nonstop.js`, Maths) is a hidden course unlocked by `^^` in the name, with its own unlock animation. Same rule: not in What's new.
 - **Where 2nd Year content comes from:**
   - Most subjects follow the November assessment topics and notes posted in each class's Teams (General posts, Classwork, Class Notebook).
@@ -24,6 +24,7 @@ A public, static PWA of revision activities for Irish **Junior Cycle** students.
 | File | Purpose |
 |---|---|
 | `about.html` | About StudyNet and exactly how AI was used to build it and is used to mark (keep it true when anything changes) |
+| `404.html` | Custom “page not found” page (GitHub Pages serves it for any missing address; also where locked secret pages send visitors) |
 | `index.html` | Dashboard: welcome (first run), Continue, the student's subjects, Quick Quiz (built from `data/*.js`), What's new dialog (`CHANGELOG_VER`) |
 | `irish.html` `french.html` `history.html` `geography.html` `science.html` `maths.html` `english.html` `business.html` | Thin shells. They load `shared.js`, `subject.js`, `ai-core.js`, `ai.js`, `exam.js` (+ `maths.js` / `periodic.js` / `course.js`), then `calc.js` and `data/<id>.js` in the body, then call `SubjectApp.start(SN_DATA.<id>)` |
 | `app.css` | The **only** stylesheet: tokens, shell, rows, controls, every activity, maths, periodic table, exams, calculator, dialogs, responsive, print |

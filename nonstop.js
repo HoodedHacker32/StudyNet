@@ -1,11 +1,12 @@
 /* Non-stop algebra: a hidden Maths course, unlocked by the cheat code "^^" in the student's name (SN.secretUnlocked(p, 'algebra')).
-   Each part of the course opens with its lesson (the notes), then questions until 3 in a row are right (or Confident).
-   One endless stream of questions that walks the whole Higher-level algebra course in order,
-   keeps going back over earlier skills (the weakest most often), and brings a skill straight
-   back after a wrong answer. Uses the same generators, checking, worked steps and mastery
-   record (sn_maths_mastery) as the Skills tabs, so progress shows up there too. */
+   Each part opens with its lesson (the notes), then one skill at a time until 3 in a row are right, with a pause between skills.
+   Mixed practice (all skills, weakest most often) is optional. Uses the same generators and mastery record (sn_maths_mastery) as the Skills tabs. */
 (function () {
-  if (!window.SN || !SN.secretUnlocked(null, 'algebra') || !window.MX || !window.SubjectApp) return;
+  if (!window.SN || !window.MX || !window.SubjectApp) return;
+  if (!SN.secretUnlocked(null, 'algebra')) { // locked: a link to the course looks like a missing page
+    if (/[#&]t=nonstop(&|$)/.test(location.hash)) location.replace('404.html');
+    return;
+  }
   var PATH = [
     { id: 'basics', label: 'Back to basics', skills: ['negatives', 'likeTerms', 'expand1', 'subst', 'linear', 'factorPair'] },
     { id: 'factorising', label: 'Expanding and factorising', skills: ['expand', 'hcf', 'factHcf', 'group', 'quad1', 'quad2', 'dots', 'fully'] },
@@ -65,10 +66,7 @@
         if (retry) { var r = retry; retry = null; return r; }
         var f = frontier(), pick;
         if (p.mode === 'mixed' || f < 0) pick = weighted(ORDER);
-        else {
-          var earlier = ORDER.slice(0, f);
-          pick = (!earlier.length || Math.random() < 0.65) ? ORDER[f] : weighted(earlier);
-        }
+        else pick = ORDER[f]; // the learning path: one skill at a time, nothing else mixed in
         // Don't ask the same review skill three times running (the frontier skill may repeat).
         if (last.length >= 2 && last[0] === pick && last[1] === pick && pick !== ORDER[f]) pick = weighted(ORDER.filter(function (s) { return s !== pick; }));
         return pick;
@@ -79,7 +77,7 @@
       }
       function pathHtml() {
         var f = frontier();
-        return '<details class="skill-work"' + (prefs().pathOpen ? ' open' : '') + ' id="ns-path"><summary>Your path through the course</summary>' +
+        return '<details class="skill-work"' + (prefs().pathOpen ? ' open' : '') + ' id="ns-path"><summary>See the whole course</summary>' +
           PATH.map(function (p, i) {
             return '<p class="skill-d" style="margin-top:.6rem"><b>' + (i + 1) + '. ' + esc(p.label) + '</b> · <button type="button" class="link" data-notes="' + p.id + '">notes</button></p>' +
               '<div class="pills skill-pills" role="group" aria-label="' + esc(p.label) + '">' + p.skills.filter(function (s) { return MX.skills[s]; }).map(function (s) {
@@ -88,20 +86,21 @@
                   (here ? ic('arrow-right') + ' ' : '') + esc(MX.skills[s].label) + ' ' + MX.ladder(m) + '<span class="sr-only">, ' + m.label + '</span></button>';
               }).join('') + '</div>';
           }).join('') +
+          '<div class="pills" role="group" aria-label="How to choose questions" style="margin-top:.75rem">' +
+          '<button type="button" class="pill" data-mode="path" aria-pressed="' + (!prefs().focus && prefs().mode !== 'mixed') + '">One skill at a time</button>' +
+          '<button type="button" class="pill" data-mode="mixed" aria-pressed="' + (!prefs().focus && prefs().mode === 'mixed') + '">Mixed practice (for later)</button></div>' +
           '<p class="skill-legend" style="margin-top:.6rem">A skill is done after 3 right in a row (no hints). The arrow marks where you are. Tap a skill to practise only that one; tap it again to go back to the full course.</p></details>';
       }
+      function run(id) { var r = ((SN.readJSON('sn_maths_mastery', {})[id] || {}).r || '').match(/c*$/)[0].length; return Math.min(r, 3); }
       function topHtml() {
-        var r = readiness(), p = prefs(), mins = Math.round((Date.now() - sess.t0) / 60000);
-        var mode = p.focus ? 'Only: ' + esc(MX.skills[p.focus].label) : p.mode === 'mixed' ? 'Mixed exam practice' : 'Learning path';
-        return '<div class="skill-head"><div><h2 class="skill-t">Non-stop algebra</h2>' +
-          '<p class="skill-d">' + mode + '. Questions keep coming: new skills in order, older ones mixed back in, and anything you get wrong comes straight back.</p></div>' +
-          '<div class="mastery"><div class="mastery-top"><b class="num">' + r.c + '/' + r.t + '</b>&nbsp;skills done</div>' +
-          '<span class="mastery-sub">This session: <span class="num">' + sess.c + '</span>/<span class="num">' + sess.n + '</span> right' +
-          (sess.streak > 1 ? ', <span class="num">' + sess.streak + '</span> in a row' : '') + (mins ? ', ' + mins + ' min' : '') + '</span></div></div>' +
-          '<div class="progress" role="progressbar" aria-label="Skills done" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + r.pct + '"><span style="width:' + r.pct + '%"></span></div>' +
-          '<div class="pills" role="group" aria-label="How to choose questions" style="margin-top:.75rem">' +
-          '<button type="button" class="pill" data-mode="path" aria-pressed="' + (!p.focus && p.mode !== 'mixed') + '">Learning path</button>' +
-          '<button type="button" class="pill" data-mode="mixed" aria-pressed="' + (!p.focus && p.mode === 'mixed') + '">Mixed exam practice</button></div>';
+        var r = readiness(), p = prefs(), f = frontier(), where;
+        if (p.focus) where = 'Practising only: <b>' + esc(MX.skills[p.focus].label) + '</b>';
+        else if (p.mode === 'mixed') where = '<b>Mixed practice</b> from every part';
+        else if (f < 0) where = '<b>You’ve finished every part.</b> Try mixed practice to keep it fresh.';
+        else { var st = STAGE_OF[ORDER[f]], i = PATH.indexOf(st), k = st.skills.indexOf(ORDER[f]);
+          where = 'Part ' + (i + 1) + ' of ' + PATH.length + ': <b>' + esc(st.label) + '</b> · skill ' + (k + 1) + ' of ' + st.skills.length; }
+        return '<p class="skill-d">' + where + '</p>' +
+          '<div class="progress" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + r.pct + '" style="margin:.5rem 0 0"><i style="width:' + r.pct + '%"></i></div>';
       }
       function lesson(st, again) {
         var i = PATH.indexOf(st), notes = (NOTES[st.id] || []).map(api.notesHtml).join('');
@@ -112,8 +111,20 @@
           '<div class="skill-btns" style="margin-top:1rem"><button type="button" class="btn primary" id="ns-go">' + (again ? 'Back to the questions' : 'I’ve read it, start practising') + ' ' + ic('arrow-right') + '</button></div></div>';
         api.mountWidgets(el); window.scrollTo(0, 0);
       }
+      var lastF = null, paused = false;
+      function pause(doneId, f) {
+        var nx = ORDER[f], newPart = STAGE_OF[nx] !== STAGE_OF[doneId];
+        el.innerHTML = '<div class="skill"><div class="skill-top" id="ns-top">' + topHtml() + '</div>' +
+          '<h2 class="skill-t">' + ic('check') + ' ' + esc(MX.skills[doneId].label) + ': done</h2>' +
+          '<p class="skill-goal">' + (newPart ? 'That’s the end of <b>' + esc(STAGE_OF[doneId].label) + '</b>. Good place for a short break. Next part: <b>' + esc(STAGE_OF[nx].label) + '</b>, starting with its lesson.'
+            : 'Next skill: <b>' + esc(MX.skills[nx].label) + '</b>. Take a breath, then carry on when you’re ready.') + '</p>' +
+          '<div class="skill-btns" style="margin-top:1rem"><button type="button" class="btn primary" id="ns-go">Carry on ' + ic('arrow-right') + '</button></div></div>';
+        document.getElementById('ns-go').focus();
+      }
       function render() {
         var p0 = prefs(), f0 = frontier();
+        if (!p0.focus && p0.mode !== 'mixed' && f0 >= 0 && lastF != null && f0 !== lastF && !paused) { var done = ORDER[lastF]; lastF = f0; paused = true; pause(done, f0); return; }
+        paused = false; if (!p0.focus && p0.mode !== 'mixed') lastF = f0;
         if (!p0.focus && p0.mode !== 'mixed' && !retry && f0 >= 0 && !(p0.seen || {})[STAGE_OF[ORDER[f0]].id]) {
           var st0 = STAGE_OF[ORDER[f0]], seen = p0.seen || {}; seen[st0.id] = 1; setPrefs({ seen: seen }); lesson(st0); return;
         }
@@ -122,7 +133,7 @@
         var m = MX.mastery(cur), st = STAGE_OF[cur], ex = m.stage < 0 ? MX.skills[cur].gen(MX.rng(seed + 7777)) : null;
         el.innerHTML = '<div class="skill"><div class="skill-top" id="ns-top">' + topHtml() + '</div>' + pathHtml() +
           '<div class="skill-head" style="margin-top:.5rem"><div><p class="skill-d">' + esc(st.label) + (m.review ? ' · review' : '') + ' &middot; <button type="button" class="link" id="ns-lesson">lesson</button></p><h3 class="skill-t">' + esc(MX.skills[cur].label) + '</h3></div>' +
-          '<div class="mastery"><div class="mastery-top">' + MX.ladder(m, true) + '<b>' + m.label + '</b></div></div></div>' +
+          '<div class="mastery"><div class="mastery-top"><b>' + run(cur) + ' of 3</b>&nbsp;in a row</div><span class="mastery-sub">3 in a row finishes this skill</span></div></div>' +
           (ex ? '<div class="skill-example"><h3>New skill: watch one being done first</h3>' + api.stepsHtml(ex.steps, ex.q) + '<p class="skill-foot">Then try the question below. Stuck? Press <b>Show me how</b>.</p></div>' : '') +
           '<div class="skill-q">' + (ex ? '<span class="skill-try">Your turn: </span>' : '') + q.q + '</div>' +
           '<form class="skill-form" id="ns-form" novalidate>' + MX.inputHtml('ns-in', 'Your answer', '', { placeholder: q.placeholder || 'Type your answer', keys: q.keys }) +
@@ -154,7 +165,7 @@
         document.querySelectorAll('#ns-form input, #ns-form button, #ns-form textarea').forEach(function (x) { x.disabled = true; });
         document.getElementById('ns-top').innerHTML = topHtml();
         var up = after.stage > before && after.stage >= 0 ? ' You’ve reached <b>' + after.label + '</b>.' : '';
-        var moved = r.ok && !hinted && passed(cur) && !prefs().focus && ORDER[frontier()] !== cur ? ' That skill is done.' : '';
+        var moved = r.ok && !hinted && run(cur) < 3 && !prefs().focus ? ' That’s ' + run(cur) + ' of 3 in a row.' : r.ok && !hinted ? ' That skill is done.' : '';
         if (r.ok) {
           fb.innerHTML = '<p class="skill-msg good">' + ic('check') + ' <span>' + (hinted ? 'Correct. You used help, so another one like it is next.' : PRAISE[Math.floor(Math.random() * PRAISE.length)]) + up + moved + '</span></p>' +
             '<button type="button" class="btn primary" id="ns-next">Next question ' + ic('arrow-right') + '</button>';
