@@ -1,8 +1,27 @@
 # StudyNet Changelog
 
+## v2026-12-08-v2 (Geography: textbook-style diagrams)
+- Redrew all eight Geography notes diagrams as textbook-style cross-sections and block diagrams (rock gradients, translucent ice, blue water, leader-line labels): plate boundaries, volcano at a subduction zone, volcano parts, earthquake block, fold mountains, cirque during/after glaciation, esker, relief rain. Original artwork. Replaces the v6–v8 diagrams.
+- Includes the sidebar projects text and the quiz emphasis-tag fix.
+- Cache v69, assets ?v=59.
+
 ## v2026-12-08 (Maths: algebra exam 9 Dec)
 - From the 2nd year Maths team posts 19 Nov – 7 Dec: new topics Inequalities (solve with the flip for negatives, double inequalities, list solution sets in N / Z), Algebraic fractions (simplify, multiply and divide with KFC, add and subtract as a single fraction) and Changing the subject, each with notes from the class examples and skills with worked steps. 'The algebra exam (9 December)' topic lists everything to revise.
 - maths.js: MX.check kinds ineq, set, rational (equal at random values; 'simplest' and 'single' forms; a typed a/b with one slash is read like a fraction bar) and subject; per-question keypads (ineq, set, frac). Self-test: 30 skills x 300 seeds, 0 failures. 11 new exam-bank gen items. Cache v68, assets ?v=58.
+
+## v2026-11-12-v8 (Geography illustration refinements)
+- Reworked the class-style destructive-boundary and volcano diagrams with clear plate colors, readable labels, and correctly converging arrows.
+- Cache v67, assets ?v=57.
+
+## v2026-11-12-v7 (Geography diagrams and quiz display fixes)
+- Redrew the plate-boundary diagram with correctly directed arrows and clear color-coded plate movement.
+- Quiz prompts now display supported emphasis tags as formatting instead of showing the tags as text, while other prompt markup remains escaped.
+- Cache v64, assets ?v=54.
+
+## v2026-11-12-v6 (Geography diagrams and corrections)
+- Added original, hand-authored SVG diagrams for plate boundaries, the destructive-boundary volcano from the class notes, volcano parts, earthquakes, fold mountains, cirques, eskers and relief rain.
+- Corrected San Andreas to transform (conservative); notes explain that some class materials use “passive”. Added the E15 Eyjafjallajökull impacts and weather-map line definitions, including relief rain.
+- Cache v63, assets ?v=53.
 
 ## v2026-11-12-v5 (user-controlled app updates)
 - Service worker checks for updates when StudyNet opens, returns to the foreground, reconnects, and hourly while open. A small in-app notice lets the user update and reload now or dismiss it for later.

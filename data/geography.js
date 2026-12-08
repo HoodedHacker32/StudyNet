@@ -4,6 +4,201 @@ window.SN_DATA = window.SN_DATA || {};
   'use strict';
   function cards(pairs) { return pairs.map(function (p) { return { front: p[0], back: p[1] }; }); }
   function pairs(list) { return list.map(function (p) { return { left: p[0], right: p[1] }; }); }
+  /* ── Diagrams: original drawings in the style of the class textbook (cross-sections and block diagrams,
+     natural rock / ice / water colours, thin outlines, leader-line labels). Drawn on a light "page" in both themes. ── */
+  var INK = '#26292c', SUB = '#4d5257';
+  function fig(id, h, title, caption, body) {
+    return '<figure class="geo-figure"><svg class="geo-diagram" viewBox="0 0 600 ' + h + '" role="img" aria-labelledby="gf-' + id + '"><title id="gf-' + id + '">' + title + '</title>' +
+      '<defs>' + defs(id) + '</defs><rect width="600" height="' + h + '" fill="#fbfaf6"/>' + body + '</svg><figcaption>' + caption + '</figcaption></figure>';
+  }
+  function grad(id, n, a, b, x2) { return '<linearGradient id="' + id + '-' + n + '" x1="0" y1="0" x2="' + (x2 ? 1 : 0) + '" y2="' + (x2 ? 0 : 1) + '"><stop offset="0" stop-color="' + a + '"/><stop offset="1" stop-color="' + b + '"/></linearGradient>'; }
+  function defs(id) {
+    return '<marker id="' + id + '-ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="' + INK + '"/></marker>' +
+      '<marker id="' + id + '-ab" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#24618f"/></marker>' +
+      grad(id, 'mantle', '#f1b98a', '#d9774a') + grad(id, 'magma', '#f5793e', '#c42b1c') + grad(id, 'sea', '#b4dbf1', '#5c9fcf') + grad(id, 'ice', '#f6fcff', '#c6e5f5') +
+      grad(id, 'rock', '#cfc8bd', '#958b7f') + grad(id, 'cont', '#cdaa82', '#9c7651') + grad(id, 'ocean', '#97a3ab', '#67747e') + grad(id, 'sky', '#eef5fa', '#fbfaf6') +
+      grad(id, 'grass', '#d6e2a6', '#b3c47f') + grad(id, 'soil', '#b8946b', '#8d6b49') + grad(id, 'side', '#9c7a55', '#735638') +
+      '<pattern id="' + id + '-grav" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#d8bb82"/><circle cx="2" cy="2" r="1.3" fill="#9c7f4c"/><circle cx="6" cy="5.5" r="1" fill="#b39463"/></pattern>';
+  }
+  function T(x, y, s, o) {
+    o = o || {};
+    return '<text x="' + x + '" y="' + y + '" font-size="' + (o.size || 15) + '" fill="' + (o.fill || INK) + '" text-anchor="' + (o.a || 'start') + '"' +
+      (o.w ? ' font-weight="' + o.w + '"' : '') + (o.it ? ' font-style="italic"' : '') + '>' + s + '</text>';
+  }
+  function L(x1, y1, x2, y2) { return '<path d="M' + x1 + ' ' + y1 + 'L' + x2 + ' ' + y2 + '" stroke="' + INK + '" stroke-width="1.1" fill="none"/><circle cx="' + x2 + '" cy="' + y2 + '" r="2" fill="' + INK + '"/>'; }
+  function A(id, d, w, blue) { return '<path d="' + d + '" fill="none" stroke="' + (blue ? '#24618f' : INK) + '" stroke-width="' + (w || 3) + '" stroke-linecap="round" marker-end="url(#' + id + (blue ? '-ab' : '-ah') + ')"/>'; }
+  function P(d, fill, stroke, extra) { return '<path d="' + d + '" fill="' + fill + '" stroke="' + (stroke || INK) + '" stroke-width="1.2" stroke-linejoin="round"' + (extra || '') + '/>'; }
+  function u(id, n) { return 'url(#' + id + '-' + n + ')'; }
+
+  function boundaryFigure() {
+    var id = 'gb', b = '';
+    // three cross-sections side by side
+    [['Constructive', 'plates move apart', 0], ['Transform (sliding)', 'plates slide past', 205], ['Destructive', 'plates move together', 410]].forEach(function (p) {
+      b += T(p[2] + 95, 26, p[0], { a: 'middle', w: 700, size: 16 }) + T(p[2] + 95, 45, p[1], { a: 'middle', size: 13, fill: SUB });
+    });
+    b += '<path d="M200 60V282M405 60V282" stroke="#d8d3c8" stroke-width="1"/>';
+    // constructive: sea, two oceanic plates, magma rising at a ridge
+    var x = 5;
+    b += P('M' + x + ' 150h190v112h-190z', u(id, 'mantle'), 'none') + P('M' + x + ' 96h190v54h-190z', u(id, 'sea'), 'none') +
+      P('M' + x + ' 150H' + (x + 80) + 'Q' + (x + 87) + ' 141 ' + (x + 90) + ' 140V176H' + x + 'Z', u(id, 'ocean')) +
+      P('M' + (x + 190) + ' 150H' + (x + 110) + 'Q' + (x + 103) + ' 141 ' + (x + 100) + ' 140V176H' + (x + 190) + 'Z', u(id, 'ocean')) +
+      P('M' + (x + 90) + ' 262V140Q' + (x + 95) + ' 132 ' + (x + 100) + ' 140V262Z', u(id, 'magma'), '#9a2416') +
+      A(id, 'M' + (x + 72) + ' 118H' + (x + 22)) + A(id, 'M' + (x + 118) + ' 118H' + (x + 168)) +
+      '<path d="M' + (x + 95) + ' 250C' + (x + 92) + ' 205 ' + (x + 70) + ' 196 ' + (x + 30) + ' 200M' + (x + 95) + ' 250C' + (x + 98) + ' 205 ' + (x + 120) + ' 196 ' + (x + 160) + ' 200" fill="none" stroke="#8f3a1d" stroke-width="1.5" stroke-dasharray="4 3"/>' +
+      T(x + 8, 92, 'sea', { size: 13, fill: '#24618f' }) + T(x + 8, 252, 'mantle', { size: 13 }) + L(x + 150, 75, x + 97, 136) + T(x + 152, 72, 'ridge', { size: 13 }) +
+      T(x + 95, 290, 'new crust is made', { a: 'middle', size: 13, fill: SUB });
+    // passive: seen from above, two plates slide past along a fault
+    x = 210;
+    b += P('M' + x + ' 96h190v76h-190z', u(id, 'cont')) + P('M' + x + ' 172h190v76h-190z', u(id, 'rock')) +
+      '<path d="M' + x + ' 172l24 3 22-4 26 5 24-4 30 4 28-3 36 2" fill="none" stroke="#b3261e" stroke-width="2.4"/>' +
+      A(id, 'M' + (x + 150) + ' 134H' + (x + 40)) + A(id, 'M' + (x + 40) + ' 210H' + (x + 150)) +
+      L(x + 120, 72, x + 118, 174) + T(x + 104, 68, 'fault line', { size: 13 }) + T(x + 95, 266, 'seen from above', { a: 'middle', size: 13, it: true, fill: SUB }) +
+      T(x + 95, 290, 'no crust made or destroyed', { a: 'middle', size: 13, fill: SUB });
+    // destructive: oceanic plate sinks under a continental plate; volcano above
+    x = 415;
+    b += P('M' + x + ' 150h185v112h-185z', u(id, 'mantle'), 'none') + P('M' + x + ' 96H' + (x + 106) + 'V156L' + (x + 100) + ' 160 ' + (x + 90) + ' 150H' + x + 'Z', u(id, 'sea'), 'none') +
+      P('M' + x + ' 150H' + (x + 86) + 'Q' + (x + 100) + ' 152 ' + (x + 108) + ' 164L' + (x + 160) + ' 250 ' + (x + 142) + ' 260 ' + (x + 96) + ' 184Q' + (x + 88) + ' 176 ' + (x + 78) + ' 176H' + x + 'Z', u(id, 'ocean')) +
+      P('M' + (x + 106) + ' 156Q' + (x + 116) + ' 132 ' + (x + 134) + ' 124H' + (x + 185) + 'V182H' + (x + 150) + 'L' + (x + 122) + ' 172Z', u(id, 'cont')) +
+      P('M' + (x + 130) + ' 125 ' + (x + 152) + ' 98h12l20 27z', '#8a6a52') +
+      '<path d="M' + (x + 148) + ' 236C' + (x + 152) + ' 200 ' + (x + 160) + ' 160 ' + (x + 158) + ' 102" fill="none" stroke="#c42b1c" stroke-width="3" stroke-dasharray="5 4"/>' +
+      A(id, 'M' + (x + 20) + ' 76H' + (x + 70)) + A(id, 'M' + (x + 180) + ' 76H' + (x + 130)) +
+      T(x + 6, 170, 'oceanic', { size: 12, fill: '#fff' }) + T(x + 140, 160, 'continental', { size: 12, fill: '#fff', a: 'middle' }) +
+      L(x + 60, 212, x + 104, 160) + T(x + 6, 226, 'trench', { size: 13 }) + T(x + 92, 290, 'crust is destroyed', { a: 'middle', size: 13, fill: SUB });
+    return fig(id, 300, 'Three types of plate boundary in cross-section and plan', 'Constructive: plates move apart and magma makes new crust at a ridge. Transform (sliding, also called passive): plates slide past each other along a fault. Destructive: plates collide and the oceanic plate sinks into the mantle.', b);
+  }
+
+  function subductionFigure() {
+    var id = 'gs', b = '';
+    b += P('M0 0h600v112H0z', u(id, 'sky'), 'none') + P('M0 150h600v170H0z', u(id, 'mantle'), 'none') +
+      P('M0 104H292V156L282 162 276 168Q262 152 240 150H0Z', u(id, 'sea'), 'none') +
+      P('M0 150H240Q262 152 276 168L440 320H402L256 184Q246 177 232 177H0Z', u(id, 'ocean')) +
+      P('M280 162 302 138 332 112H600V206H384L300 176Z', u(id, 'cont')) +
+      P('M418 112 454 70h14l2 6 2-6h6l34 42z', '#8a6a52') +
+      '<ellipse cx="466" cy="164" rx="26" ry="12" fill="' + u(id, 'magma') + '" stroke="#9a2416" stroke-width="1.2"/>' + P('M462 152V76h8v76z', u(id, 'magma'), '#9a2416') +
+      '<g fill="#e0582e" stroke="#9a2416" stroke-width="1">' + [[424, 268, 9], [432, 238, 6], [441, 212, 5], [452, 188, 4]].map(function (c) { return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '"/>'; }).join('') + '</g>' +
+      '<g fill="#a9a29a" opacity=".85">' + [[462, 52, 10], [478, 40, 13], [494, 26, 11], [456, 30, 9]].map(function (c) { return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '"/>'; }).join('') + '</g>' +
+      A(id, 'M70 128H190') + A(id, 'M590 98H532') +
+      T(20, 128, 'sea', { size: 14, fill: '#24618f' }) + T(16, 168, 'oceanic crust (heavier)', { size: 13, fill: '#fff' }) + T(340, 140, 'continental crust (lighter)', { size: 13, fill: '#fff' }) +
+      T(20, 300, 'mantle', { size: 14 }) + L(250, 92, 276, 164) + T(196, 88, 'trench', { size: 14 }) +
+      L(250, 244, 330, 226) + T(60, 248, 'oceanic plate sinks (subduction)', { size: 14 }) +
+      L(520, 300, 430, 276) + T(500, 312, 'plate melts', { size: 14 }) + L(472, 244, 440, 236) + T(476, 248, 'magma rises', { size: 14 }) +
+      L(530, 178, 490, 166) + T(532, 182, 'magma', { size: 14 }) + T(532, 198, 'chamber', { size: 14 }) + L(540, 66, 486, 80) + T(526, 60, 'volcano', { size: 14 });
+    return fig(id, 320, 'Cross-section of a volcano at a destructive plate boundary', 'The heavier oceanic plate is forced down under the continental plate (subduction). It melts in the hot mantle, and the magma rises to a magma chamber and erupts as a volcano.', b);
+  }
+
+  function volcanoPartsFigure() {
+    var id = 'gv', b = '', k, layers = '';
+    for (k = 0; k < 7; k++) { var o = k * 20; layers += P('M' + (120 + o) + ' 270 300 ' + Math.round(270 - (180 - o) / 0.8765) + ' ' + (480 - o) + ' 270Z', k % 2 ? '#c8b9a4' : '#8f6a58', 'none'); }
+    b += P('M0 0h600v270H0z', u(id, 'sky'), 'none') + P('M0 270h600v60H0z', u(id, 'rock'), 'none') + '<path d="M0 270H600" stroke="' + INK + '" stroke-width="1.2"/>' +
+      '<clipPath id="gv-cone"><path d="M120 270 262 108 280 122h40l18-14 142 162z"/></clipPath><g clip-path="url(#gv-cone)">' + layers + '</g>' +
+      P('M120 270 262 108 280 122h40l18-14 142 162z', 'none') +
+      P('M292 296V120h16v176z', u(id, 'magma'), '#9a2416') + P('M304 226 382 158 390 166 312 236z', u(id, 'magma'), '#9a2416') +
+      '<ellipse cx="300" cy="303" rx="74" ry="20" fill="' + u(id, 'magma') + '" stroke="#9a2416" stroke-width="1.2"/>' +
+      P('M264 110 250 126 214 168 176 212 168 222 178 218 222 172 258 130 272 116z', '#d84a2a', '#9a2416') +
+      '<g fill="#a9a29a" opacity=".9">' + [[300, 92, 14], [284, 70, 16], [312, 56, 18], [292, 38, 14], [326, 30, 15], [270, 46, 12]].map(function (c) { return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '"/>'; }).join('') + '</g>' +
+      L(120, 46, 272, 52) + T(20, 50, 'ash cloud', { size: 14 }) + L(120, 108, 296, 118) + T(20, 112, 'crater', { size: 14 }) + L(120, 196, 196, 200) + T(20, 200, 'lava flow', { size: 14 }) +
+      L(120, 246, 232, 236) + T(20, 242, 'layers of', { size: 14 }) + T(20, 258, 'lava and ash', { size: 14 }) +
+      L(470, 132, 306, 160) + T(474, 136, 'main vent', { size: 14 }) + L(470, 176, 386, 164) + T(474, 172, 'secondary', { size: 14 }) + T(474, 188, 'vent', { size: 14 }) +
+      L(470, 226, 410, 230) + T(474, 230, 'cone', { size: 14 }) + L(470, 316, 370, 304) + T(474, 320, 'magma chamber', { size: 14 });
+    return fig(id, 330, 'Cross-section showing the parts of a volcano', 'Magma rises from the magma chamber through the main vent and erupts at the crater. Each eruption adds a layer of lava or ash, building up the cone.', b);
+  }
+
+  function earthquakeFigure() {
+    var id = 'ge', b = '';
+    var top = 'M110 150H410L500 90H200Z', front = 'M110 150H410V300H110Z', side = 'M410 150 500 90V240L410 300Z';
+    b += '<clipPath id="ge-front"><path d="' + front + '"/></clipPath><clipPath id="ge-top"><path d="' + top + '"/></clipPath>' +
+      P(top, u(id, 'grass')) + P(front, u(id, 'soil')) + P(side, u(id, 'side')) +
+      '<g clip-path="url(#ge-front)"><path d="M110 196H410M110 244H410" stroke="#6e5238" stroke-width="1" opacity=".6"/>' +
+      [24, 46, 70, 96].map(function (r) { return '<circle cx="250" cy="258" r="' + r + '" fill="none" stroke="#b3261e" stroke-width="1.4" opacity=".75"/>'; }).join('') + '</g>' +
+      '<g clip-path="url(#ge-top)">' + [[34, 10], [64, 19], [96, 29]].map(function (e) { return '<ellipse cx="262" cy="150" rx="' + e[0] + '" ry="' + e[1] + '" fill="none" stroke="#b3261e" stroke-width="1.4" opacity=".75"/>'; }).join('') + '</g>' +
+      '<path d="M262 150 350 90M262 150 254 196 266 236 250 300" fill="none" stroke="' + INK + '" stroke-width="2"/>' +
+      '<path d="M252 258V150" stroke="' + INK + '" stroke-width="1.2" stroke-dasharray="4 3"/>' +
+      '<path d="M252 248l3 7 8 .5-6 5 2 8-7-4.5-7 4.5 2-8-6-5 8-.5z" fill="#d1261b" stroke="#7d140c" stroke-width="1"/><circle cx="256" cy="150" r="4" fill="#d1261b" stroke="#7d140c"/>' +
+      A(id, 'M196 132 236 106', 2.6) + A(id, 'M436 108 396 134', 2.6) +
+      L(98, 140, 252, 150) + T(14, 144, 'epicentre', { size: 14 }) + L(98, 222, 176, 222) + T(14, 218, 'seismic', { size: 14 }) + T(14, 234, 'waves', { size: 14 }) +
+      L(98, 266, 244, 258) + T(14, 270, 'focus', { size: 14 }) + L(512, 64, 340, 96) + T(470, 58, 'fault line', { size: 14 }) +
+      T(300, 326, 'Plates move in opposite directions, stick, then suddenly slip.', { a: 'middle', size: 13, fill: SUB });
+    return fig(id, 336, 'Block diagram of an earthquake: focus, epicentre and seismic waves', 'The focus is where the rocks slip underground. The epicentre is the point on the surface directly above it, where the shaking is strongest. Seismic waves spread out from the focus.', b);
+  }
+
+  function foldFigure() {
+    var id = 'gf', b = '', cols = ['#d6b98d', '#a98663', '#c9c0b2', '#8f7a64', '#d2a978'];
+    function curve(base, back) {
+      var pts = [], x;
+      for (x = 80; x <= 520; x += 10) pts.push([x, base - 42 * Math.cos(2 * Math.PI * (x - 80) / 220)]);
+      if (back) pts.reverse();
+      return pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0] + ' ' + p[1].toFixed(1); }).join('');
+    }
+    for (var k = 0; k < 5; k++) {
+      var top = curve(150 + k * 20, false), bot = curve(170 + k * 20, true).replace(/^M/, 'L');
+      b += P(top + bot + 'Z', cols[k], '#5c4a38');
+    }
+    b += P('M80 258h440v32H80z', u(id, 'rock'), '#5c4a38') +
+      '<path d="M78 120v160M522 120v160" stroke="#5c4a38" stroke-width="1.2"/>' +
+      A(id, 'M14 190H64', 5) + A(id, 'M586 190H536', 5) + T(40, 222, 'plate', { a: 'middle', size: 13 }) + T(40, 238, 'pushes', { a: 'middle', size: 13 }) + T(560, 222, 'plate', { a: 'middle', size: 13 }) + T(560, 238, 'pushes', { a: 'middle', size: 13 }) +
+      L(300, 56, 300, 108) + T(300, 48, 'anticline (upfold)', { a: 'middle', size: 14 }) + L(190, 288, 190, 236) + T(190, 304, 'syncline (downfold)', { a: 'middle', size: 14 }) +
+      L(440, 300, 432, 250) + T(440, 316, 'layers of sedimentary rock', { size: 14, a: 'middle' }) +
+      T(80, 34, 'Fold mountains', { size: 15, w: 700 });
+    return fig(id, 324, 'Cross-section of rock layers folded into fold mountains', 'Two plates push together and squeeze the layers of sedimentary rock between them. The layers buckle into upfolds (anticlines) and downfolds (synclines), pushed up over millions of years into mountains.', b);
+  }
+
+  function cirqueProfile(dx) {
+    return 'M' + (dx + 10) + ' 280V84C' + (dx + 26) + ' 44 ' + (dx + 40) + ' 32 ' + (dx + 52) + ' 30C' + (dx + 66) + ' 60 ' + (dx + 78) + ' 120 ' + (dx + 92) + ' 168C' +
+      (dx + 104) + ' 198 ' + (dx + 140) + ' 210 ' + (dx + 170) + ' 196C' + (dx + 186) + ' 188 ' + (dx + 196) + ' 176 ' + (dx + 204) + ' 172C' + (dx + 214) + ' 176 ' + (dx + 240) + ' 200 ' + (dx + 285) + ' 222V280Z';
+  }
+  function cirqueFigure() {
+    var id = 'gc', b = '', d2 = 310;
+    b += T(147, 24, 'During the ice age', { a: 'middle', w: 700, size: 15 }) + T(d2 + 147, 24, 'After the ice melts', { a: 'middle', w: 700, size: 15 }) +
+      '<path d="M300 40V282" stroke="#d8d3c8"/>' +
+      P(cirqueProfile(0), u(id, 'rock')) +
+      P('M70 100C80 130 86 150 92 168C104 198 140 210 170 196C186 188 196 176 204 172C180 148 122 116 70 100Z', u(id, 'ice'), '#7fb0cf', ' opacity=".95"') +
+      P('M200 166C225 178 245 192 262 204L262 211C240 197 222 185 204 175Z', u(id, 'ice'), '#7fb0cf') +
+      '<path d="M162 140A26 22 0 1 1 116 178" fill="none" stroke="#24618f" stroke-width="2.4" marker-end="url(#gc-ab)"/>' +
+      '<path d="M74 112l-6 6M80 132l-7 5M85 150l-7 4" stroke="' + INK + '" stroke-width="1.4"/>' +
+      L(100, 64, 78, 116) + T(102, 62, 'plucking: steep back wall', { size: 13 }) +
+      L(118, 246, 126, 204) + T(40, 262, 'abrasion deepens the floor', { size: 13 }) +
+      L(226, 112, 156, 150) + T(196, 104, 'rotational', { size: 13 }) + T(196, 118, 'movement', { size: 13 }) + L(238, 164, 206, 172) + T(240, 168, 'rock lip', { size: 13 }) +
+      P(cirqueProfile(d2), u(id, 'rock')) +
+      P('M' + (d2 + 96) + ' 176C' + (d2 + 106) + ' 200 ' + (d2 + 140) + ' 210 ' + (d2 + 170) + ' 196C' + (d2 + 186) + ' 188 ' + (d2 + 196) + ' 180 ' + (d2 + 201) + ' 176Z', u(id, 'sea'), '#24618f') +
+      L(d2 + 112, 238, d2 + 146, 186) + T(d2 + 80, 254, 'tarn (lake)', { size: 13 }) + L(d2 + 98, 96, d2 + 76, 122) + T(d2 + 100, 94, 'steep back wall', { size: 13 }) +
+      L(d2 + 226, 152, d2 + 206, 172) + T(d2 + 228, 150, 'rock lip', { size: 13 }) + L(d2 + 82, 40, d2 + 56, 32) + T(d2 + 84, 46, 'arête if two cirques meet', { size: 12, fill: SUB });
+    return fig(id, 290, 'Cross-section of a cirque during and after glaciation', 'Snow collects in a north-facing hollow and becomes ice. Plucking steepens the back wall, abrasion deepens the floor and the ice moves with a rotational movement. When the ice melts, a tarn is left behind the rock lip (e.g. Coumshingaun, Co. Waterford).', b);
+  }
+
+  function eskerFigure() {
+    var id = 'gk', b = '';
+    b += P('M60 200H420L540 110H180Z', u(id, 'grass')) + P('M60 200H420V290H60Z', u(id, 'soil')) + P('M420 200 540 110V200L420 290Z', u(id, 'side')) +
+      '<path d="M60 232H420M60 262H420" stroke="#6e5238" stroke-width="1" opacity=".5"/>' +
+      // the esker: a winding ridge of sorted sand and gravel
+      '<path d="M310 146C298 160 332 168 300 179C266 190 250 186 230 201" fill="none" stroke="#8f7343" stroke-width="22" stroke-linecap="round"/>' +
+      '<path d="M310 146C298 160 332 168 300 179C266 190 250 186 230 201" fill="none" stroke="url(#gk-grav)" stroke-width="17" stroke-linecap="round"/>' +
+      P('M212 201C214 188 246 188 248 201Z', 'url(#gk-grav)', '#8f7343') + '<path d="M215 197H245" stroke="#8f7343" stroke-width="1" stroke-dasharray="2 2"/>' +
+      // the retreating glacier at the back, translucent
+      P('M134 144H494L540 110V40L494 74H134Z', u(id, 'ice'), '#7fb0cf', ' opacity=".82"') +
+      P('M134 74H494L540 40H180Z', '#f6fcff', '#7fb0cf', ' opacity=".9"') +
+      '<path d="M134 144c20-6 34 4 52-2s30 5 50-1 34 4 52-1 36 4 56-2 40 5 60 0 34 3 50 0" fill="none" stroke="#7fb0cf" stroke-width="1.2"/>' +
+      P('M298 144C298 132 322 132 322 144Z', '#3f7fae', '#24618f') +
+      '<path d="M310 132C322 116 340 106 360 96" fill="none" stroke="#24618f" stroke-width="2" stroke-dasharray="5 4"/>' +
+      L(150, 52, 220, 70) + T(14, 46, 'retreating glacier', { size: 14 }) +
+      L(150, 104, 300, 138) + T(14, 98, 'meltwater stream in', { size: 14 }) + T(14, 114, 'a tunnel under the ice', { size: 14 }) +
+      L(420, 318, 268, 190) + T(330, 334, 'esker: ridge of sorted sand and gravel', { size: 14, a: 'middle' }) +
+      L(198, 230, 226, 198) + T(110, 246, 'gravel at the bottom,', { size: 12, fill: '#fff' }) + T(110, 260, 'sand on top', { size: 12, fill: '#fff' });
+    return fig(id, 344, 'Block diagram of an esker forming at a retreating glacier', 'Meltwater flows in a tunnel under the glacier and deposits sand and gravel, the heavier gravel first. When the glacier retreats, the deposit is left as a long, winding ridge: an esker (e.g. the Esker Riada).', b);
+  }
+
+  function reliefFigure() {
+    var id = 'gr', b = '';
+    b += P('M0 0h600v236H0z', u(id, 'sky'), 'none') + P('M0 230h176v70H0z', u(id, 'sea'), 'none') +
+      P('M170 230C214 214 266 120 330 70C384 104 470 196 600 236V300H170Z', u(id, 'grass')) +
+      '<path d="M170 230C214 214 266 120 330 70" fill="none" stroke="#7b8a50" stroke-width="1"/>' +
+      '<g fill="#9aa3a9">' + [[244, 104, 20], [266, 92, 24], [292, 98, 20], [226, 118, 14], [282, 112, 16]].map(function (c) { return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '"/>'; }).join('') + '</g>' +
+      '<g stroke="#3f7fae" stroke-width="1.6" stroke-linecap="round">' + [[226, 132], [240, 136], [254, 130], [268, 136], [282, 130]].map(function (p) { return '<path d="M' + p[0] + ' ' + p[1] + 'l-6 26"/>'; }).join('') + '</g>' +
+      A(id, 'M24 210H156', 2.8, true) + A(id, 'M166 206C206 192 236 150 268 66', 2.8, true) + A(id, 'M300 40C350 48 400 92 440 136', 2.8, true) +
+      T(18, 198, 'moist air from the sea', { size: 14 }) + L(140, 52, 236, 82) + T(14, 46, 'air rises and cools;', { size: 14 }) + T(14, 62, 'clouds form', { size: 14 }) +
+      L(140, 168, 228, 152) + T(40, 172, 'relief rain', { size: 14 }) + T(446, 128, 'air sinks', { size: 14 }) + T(446, 144, 'and warms', { size: 14 }) +
+      L(470, 262, 476, 214) + T(420, 282, 'rain shadow (dry)', { size: 14 }) + T(232, 270, 'windward side', { size: 13, fill: '#fff' }) + T(360, 270, 'leeward side', { size: 13, fill: '#fff' });
+    return fig(id, 300, 'Cross-section showing relief rainfall and a rain shadow', 'Moist air from the sea is forced up over high ground. It cools, the water vapour condenses into clouds and it rains on the windward side. The air sinks and warms on the leeward side, which stays dry: the rain shadow.', b);
+  }
 
   var y2 = {
     blurb: 'Geography — November assessment revision',
@@ -23,8 +218,8 @@ window.SN_DATA = window.SN_DATA || {};
         model: 'Convection currents pull two plates apart. Magma rises into the gap, cools and forms new crust, building an underwater ridge such as the Mid-Atlantic Ridge.' },
       { id: 'ge-vol-2', topic: 'volcanoes', src: 'Exam style', type: 'written', marks: 8, lines: 5,
         q: 'Name a volcano you have studied. Explain one economic and one social impact of volcanic activity.',
-        scheme: ['Named volcano, e.g. Eyjafjallajökull / Mount Etna (2 marks)', 'Economic impact, e.g. fertile soil for farming / tourism / geothermal energy / flights grounded / crops destroyed (3 marks)', 'Social impact, e.g. people evacuated / homes destroyed / deaths and injuries / health problems from ash (3 marks)'],
-        model: 'Eyjafjallajökull, Iceland, 2010. Economic: its ash cloud grounded flights across Europe, costing airlines millions. Social: nearby farms were evacuated and people suffered from breathing in ash.' },
+        scheme: ['Named volcano, e.g. Eyjafjallajökull (E15 case study), Iceland, 2010 (2 marks)', 'Economic impact, e.g. flights grounded / lost air-freight income / tourism or geothermal energy (3 marks)', 'Social impact, e.g. people evacuated / breathing problems from ash / disruption to daily life (3 marks)'],
+        model: 'Eyjafjallajökull (E15), Iceland, 2010. Its ash cloud grounded flights across Europe and disrupted businesses that depended on air transport. Farmers and their families near the volcano were evacuated, and ash caused breathing problems for some residents.' },
       { id: 'ge-vol-3', topic: 'volcanoes', src: 'Exam style', type: 'group', q: 'Volcanoes.', parts: [
         { type: 'short', q: 'Name the pipe that magma travels up through.', ans: ['vent', 'the vent', 'main vent'], marks: 2 },
         { type: 'short', q: 'Name the opening at the top of a volcano.', ans: ['crater', 'the crater'], marks: 2 },
@@ -314,8 +509,8 @@ window.SN_DATA = window.SN_DATA || {};
               "earthquake"
              ]
             ],
-            "q": "What happens at a passive (transform/sliding) plate boundary? Give an example.",
-            "a": "The plates <b>slide past each other</b>; crust is neither made nor destroyed, but there are <b>earthquakes</b>, e.g. the <b>San Andreas Fault</b>, California. A passive boundary is also called a <b>transform</b> boundary."
+            "q": "What happens at a transform (conservative/sliding) plate boundary? Give an example.",
+            "a": "The plates <b>slide horizontally past each other</b>; crust is neither made nor destroyed, but friction can cause <b>earthquakes</b>, e.g. the <b>San Andreas Fault</b>, California. The standard term is <b>transform</b> (also called <b>conservative</b>). Some class notes call this a passive boundary."
            }
           ]
          }
@@ -1428,23 +1623,32 @@ window.SN_DATA = window.SN_DATA || {};
           'About 200 million years ago all the land was one supercontinent, <b>Pangaea</b>. Alfred Wegener called the movement <b>continental drift</b>.'] },
         { h: 'Plate boundaries', kv: [['Constructive (separating)', 'Plates move apart; magma rises to form new crust, e.g. the <b>Mid-Atlantic Ridge</b> and Iceland.'],
           ['Destructive (colliding)', 'Plates collide; the denser oceanic plate sinks (<b>subduction</b>) and melts, causing volcanoes, earthquakes and fold mountains, e.g. the Andes.'],
-          ['Passive (transform/sliding)', 'Also called a <b>transform</b> boundary: plates slide past each other; crust is neither made nor destroyed, causing earthquakes, e.g. the <b>San Andreas Fault</b>, California.']] }
+          ['Transform (conservative/sliding)', 'Plates slide past each other; crust is neither made nor destroyed, but earthquakes can occur, e.g. the <b>San Andreas Fault</b>, California. Some class notes use “passive”; <b>transform</b> or <b>conservative</b> is clearer terminology here.']],
+          html: boundaryFigure() }
       ] },
       volcanoes: { label: 'Volcanic activity', sections: [
         { h: 'Key words', kv: [['Magma', 'Molten rock under the surface.'], ['Lava', 'Magma that has reached the surface.'], ['Magma chamber', 'Store of magma below the volcano.'],
           ['Vent', 'The pipe magma travels up.'], ['Crater', 'The opening at the top.'], ['Cone', 'The mountain built from layers of lava and ash.']] },
         { h: 'Types', kv: [['Active', 'Has erupted recently and may erupt again, e.g. Mount Etna (Italy).'], ['Dormant', 'Has not erupted for a long time but could, e.g. Mount Kilimanjaro (Tanzania).'],
           ['Extinct', 'Will not erupt again, e.g. Slemish (Co. Antrim).']] },
-        { h: 'How a volcano forms', ol: ['At a plate boundary, magma is forced up from the mantle through cracks in the crust.', 'It erupts through the vent as lava, ash and gases.',
-          'Layers of lava and ash cool and build up into a cone.', 'Over many eruptions the cone grows into a volcanic mountain.'] },
+        { h: 'How a volcano forms at a destructive boundary', p: ['This is the destructive-boundary diagram assigned in class: an oceanic plate is forced beneath a continental plate. Rock melts above the sinking plate; magma rises and can erupt to build a volcano.'],
+          ol: ['The denser oceanic plate moves towards and sinks beneath the continental plate (subduction).', 'Rock melts above the sinking plate and magma rises through cracks in the crust.',
+            'Magma erupts through the vent as lava, ash and gases.', 'Repeated eruptions leave layers of lava and ash that build a volcanic cone.'],
+          html: subductionFigure() },
+        { h: 'Parts of a volcano', html: volcanoPartsFigure() },
         { h: 'Other volcanic landforms', list: ['<b>Lava plateau</b>: runny basalt lava spreads over a wide area, e.g. the <b>Antrim Plateau</b> and the Giant’s Causeway.',
           '<b>Geysers</b> and <b>hot springs</b>: water heated by magma, e.g. in Iceland.'] },
-        { h: 'Effects', kv: [['Positive', 'Fertile soil, tourism, geothermal energy, new land.'], ['Negative', 'Loss of life, destroyed homes and crops, ash clouds that stop flights (e.g. Eyjafjallajökull, Iceland, 2010).']] }
+        { h: 'Case study: Eyjafjallajökull (E15), Iceland, April 2010', p: ['The eruption caused a large ash cloud and disrupted air travel across Europe. Use specific social and economic effects in an answer.'],
+          kv: [['Positive effects', 'Geothermal energy provides heat and hot water; volcanic soils can be fertile; tourism can bring visitors, jobs and income.'],
+            ['Negative social effects', 'Local residents and farmers were evacuated; ash caused breathing difficulties and disrupted daily life.'],
+            ['Negative economic effects', 'Airspace closures grounded flights, disrupted businesses and spoiled some air-freighted produce.']] }
       ] },
       earthquakes: { label: 'Earthquakes', sections: [
         { h: 'Key words', kv: [['Earthquake', 'A sudden shaking of the crust when plates slip.'], ['Focus', 'The point underground where the earthquake starts.'],
           ['Epicentre', 'The point on the surface directly above the focus, where it is strongest.'], ['Seismic waves', 'Shock waves that spread out from the focus.'],
           ['Aftershocks', 'Smaller tremors after the main earthquake.'], ['Tsunami', 'A huge sea wave caused by an earthquake under the sea.']] },
+        { h: 'How an earthquake starts', p: ['At a transform boundary such as the San Andreas Fault, plates can stick along a fault while they keep moving. Stress builds until the rocks suddenly slip.'],
+          html: earthquakeFigure() },
         { h: 'Measuring earthquakes', kv: [['Seismograph', 'The instrument that records earthquakes.'], ['Richter scale', 'Measures the <b>magnitude</b> (strength). Each step is 10 times stronger.'],
           ['Mercalli scale', 'Measures the damage caused (I to XII).']] },
         { h: 'Case studies', kv: [['Nepal, 2015', 'Magnitude 7.8 where the Indian and Eurasian plates collide. About 9,000 people died; avalanches on Everest.'],
@@ -1453,9 +1657,10 @@ window.SN_DATA = window.SN_DATA || {};
         { h: 'Reducing damage', list: ['Earthquake-proof buildings (deep foundations, steel frames, rubber shock absorbers).', 'Earthquake drills and emergency kits.', 'Monitoring and tsunami warning systems.'] }
       ] },
       fold: { label: 'Fold mountains', sections: [
-        { h: 'How fold mountains form', ol: ['Two plates move towards each other (a destructive boundary).', 'Layers of sedimentary rock between them are squeezed and crumpled.',
+        { h: 'How fold mountains form', ol: ['Two plates move towards each other (a destructive boundary). In the Form 1 diagram, the denser oceanic crust sinks beneath the continental crust.', 'The moving plates and mantle convection currents push layers of sedimentary rock together; the layers are squeezed and crumpled.',
           'The rocks buckle into upfolds called <b>anticlines</b> and downfolds called <b>synclines</b>.', 'Over millions of years they are pushed up to form fold mountains.'],
-          tip: 'Draw and label a diagram: plates, arrows showing compression, anticline, syncline.' },
+          tip: 'Draw and label a diagram: plates, arrows showing compression, anticline, syncline.',
+          html: foldFigure() },
         { h: 'Folding periods', kv: [['Caledonian (about 400 million years ago)', 'Donegal, Mayo and Wicklow mountains.'],
           ['Armorican (about 250 million years ago)', 'Munster ridges, e.g. MacGillycuddy’s Reeks and the Galtees.'],
           ['Alpine (about 30 million years ago)', 'The Alps, Himalayas, Andes and Rockies.']] },
@@ -1476,13 +1681,15 @@ window.SN_DATA = window.SN_DATA || {};
             '<b>Plucking</b> tore rock from the back wall, making it steep and jagged.', '<b>Abrasion</b> by rocks in the base of the glacier deepened the floor of the hollow.',
             'The ice moved with a rotational (circular) movement, deepening the hollow further.', 'A rock lip formed at the front where erosion was less.',
             'When the ice melted, water filled the hollow to form a lake called a <b>tarn</b>, e.g. Coumshingaun Lough.'],
+          html: cirqueFigure(),
           tip: 'Exam answer: name the feature, give an Irish example, draw a labelled diagram, and explain the formation in 4–5 points using plucking and abrasion.' }
       ] },
       esker: { label: 'Esker (deposition)', sections: [
-        { h: 'Esker: a feature of glacial deposition', p: ['An esker is a long, narrow, winding ridge of <b>sorted</b> sand and gravel. Example: the <b>Esker Riada</b>, which runs across the midlands from Dublin to Galway.'],
+        { h: 'Esker: a feature of glacial deposition', p: ['An esker is a long, narrow, winding ridge of <b>sorted</b> sand and gravel. Example: the <b>Esker Riada</b>, which runs across the midlands from Dublin to Galway; sections can be seen near <b>Tullamore, Co. Offaly</b>.'],
           ol: ['As the ice age ended, the glacier began to melt.', 'Meltwater streams flowed in tunnels under the glacier, carrying sand and gravel.',
             'The streams deposited this material on the beds of the tunnels.', 'The material was sorted: heavier gravel dropped first and finer sand was carried further.',
             'When the glacier retreated, the deposits were left behind as a long winding ridge.'],
+          html: eskerFigure(),
           tip: 'Eskers are used for sand and gravel quarries and were used as routeways (the Esker Riada was an ancient road).' }
       ] },
       weather: { label: 'Weather', sections: [
@@ -1493,6 +1700,11 @@ window.SN_DATA = window.SN_DATA || {};
         { h: 'Pressure and forecasting', kv: [['Anticyclone (high pressure)', 'Dry, settled weather: warm in summer, cold and frosty in winter.'],
           ['Depression (low pressure)', 'Cloudy, wet and windy weather.'], ['Isobars', 'Lines on a weather map joining places of equal pressure. Close isobars mean strong wind.'],
           ['Forecasting', 'Met Éireann uses weather stations, satellites, weather balloons, radar and computer models.']] },
+        { h: 'Lines on a weather map', kv: [['Isobars', 'Join places with equal atmospheric pressure. Close spacing means stronger winds.'],
+          ['Isotherms', 'Join places with equal temperature.'], ['Isohyets (also written “isoyets” in some notes)', 'Join places with equal precipitation over a period.'],
+          ['Isohels', 'Join places with equal sunshine duration.']] },
+        { h: 'Relief rain', p: ['Warm, moist air from the sea is forced up over a mountain. It cools, condenses and brings rain to the windward side; descending air warms and creates a drier rain shadow on the leeward side.'],
+          html: reliefFigure() },
         { h: 'Clouds', kv: [['Cumulus', 'Fluffy, heaped clouds; fair weather.'], ['Stratus', 'Grey layer clouds; dull, drizzly weather.'],
           ['Cirrus', 'High, wispy clouds made of ice crystals.'], ['Cumulonimbus', 'Tall, dark storm clouds: thunder, lightning and heavy rain.']] }
       ] },
@@ -1508,7 +1720,7 @@ window.SN_DATA = window.SN_DATA || {};
         ['Outer core', 'Liquid iron and nickel'], ['Inner core', 'Solid iron and nickel, the hottest part'], ['Plate', 'A large piece of the Earth’s crust'],
         ['Convection currents', 'Currents in the mantle that move the plates'], ['Pangaea', 'The supercontinent that existed about 200 million years ago'],
         ['Continental drift', 'Wegener’s idea that continents move'], ['Constructive boundary', 'Plates separate; new crust forms (Mid-Atlantic Ridge)'],
-        ['Passive (transform) boundary', 'Plates slide past each other; crust is neither made nor destroyed (San Andreas Fault)'], ['Destructive boundary', 'Plates collide; crust is destroyed (subduction)'],
+        ['Transform (conservative) boundary', 'Plates slide past each other; crust is neither made nor destroyed (San Andreas Fault)'], ['Destructive boundary', 'Plates collide; crust is destroyed (subduction)'],
         ['Subduction', 'The denser plate sinks beneath the other and melts']]) },
       volcanoes: { label: 'Volcanoes', cards: cards([['Magma', 'Molten rock below the surface'], ['Lava', 'Magma that reaches the surface'], ['Vent', 'The pipe magma rises through'],
         ['Crater', 'The opening at the top of a volcano'], ['Magma chamber', 'Store of magma under a volcano'], ['Active volcano', 'Erupted recently, e.g. Etna'],
@@ -1542,7 +1754,7 @@ window.SN_DATA = window.SN_DATA || {};
         { q: 'What moves the Earth’s plates?', ans: ['Convection currents in the mantle'], opts: ['The moon’s gravity', 'Ocean tides', 'Wind'] },
         { q: 'What was Pangaea?', ans: ['A supercontinent'], opts: ['A volcano', 'A plate boundary', 'An ocean'] },
         { q: 'At which boundary do plates move apart?', ans: ['Constructive'], opts: ['Destructive', 'Passive', 'Subduction'] },
-        { q: 'The San Andreas Fault is an example of which boundary?', ans: ['Passive (transform)'], opts: ['Constructive', 'Destructive', 'Passive (transform)'] },
+        { q: 'The San Andreas Fault is an example of which boundary?', ans: ['Transform (conservative)', 'Transform', 'Conservative', 'Passive'], opts: ['Constructive', 'Destructive', 'Transform (conservative)'] },
         { q: 'What is subduction?', ans: ['A denser plate sinking beneath another'], opts: ['Plates sliding past each other', 'New crust forming', 'Lava cooling'] },
         { q: 'The Mid-Atlantic Ridge is at which type of boundary?', ans: ['Constructive'], opts: ['Destructive', 'Passive', 'Fold'] }
       ] },
@@ -1605,7 +1817,7 @@ window.SN_DATA = window.SN_DATA || {};
 
     matches: {
       earth: { label: 'Layers & boundaries', colL: 'Term', colR: 'Meaning', pairs: pairs([['Crust', 'Thin outer layer'], ['Mantle', 'Semi-molten rock'], ['Inner core', 'Solid iron and nickel'],
-        ['Constructive', 'Plates move apart'], ['Destructive', 'Plates collide'], ['Passive', 'Plates slide past'], ['Pangaea', 'Ancient supercontinent']]) },
+        ['Constructive', 'Plates move apart'], ['Destructive', 'Plates collide'], ['Transform (conservative)', 'Plates slide past'], ['Pangaea', 'Ancient supercontinent']]) },
       volcanoes: { label: 'Volcanoes', colL: 'Term', colR: 'Meaning', pairs: pairs([['Magma', 'Molten rock underground'], ['Lava', 'Molten rock on the surface'], ['Vent', 'Pipe magma rises through'],
         ['Crater', 'Opening at the top'], ['Dormant', 'Could erupt again'], ['Extinct', 'Will not erupt again']]) },
       earthquakes: { label: 'Earthquakes', colL: 'Term', colR: 'Meaning', pairs: pairs([['Focus', 'Where it starts underground'], ['Epicentre', 'Surface point above the focus'],

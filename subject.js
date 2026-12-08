@@ -136,8 +136,11 @@
     return SN.shuffle([q.ans[0]].concat(picks));
   }
   function questionHtml(q) {
-    if (q.q != null) return esc(q.q);
-    return (q.b ? esc(q.b) + ' ' : '') + (q.h ? '<em>' + esc(q.h) + '</em>' : '') + (q.a ? ' ' + esc(q.a) : '');
+    // Quiz prompts are authored in the subject data and may contain simple emphasis tags.
+    // Escape everything else so question text cannot inject markup.
+    function promptText(s) { return esc(s).replace(/&lt;(\/)?(b|i|em|strong)&gt;/gi, '<$1$2>'); }
+    if (q.q != null) return promptText(q.q);
+    return (q.b ? promptText(q.b) + ' ' : '') + (q.h ? '<em>' + promptText(q.h) + '</em>' : '') + (q.a ? ' ' + promptText(q.a) : '');
   }
 
   var MODES = [

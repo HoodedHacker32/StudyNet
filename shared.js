@@ -349,13 +349,8 @@
     try { if (+localStorage.getItem('sn_projects_notice_until') > Date.now()) return ''; } catch (e) {}
     return '<aside class="sb-projects" aria-label="Other projects">' +
       '<button type="button" class="sb-project-close" data-dismiss-projects aria-label="Dismiss project suggestions">' + SN.ic('x') + '</button>' +
-      '<p><b>Enjoying StudyNet?</b><br>Explore a few more projects.</p>' +
-      '<div class="sb-project-links">' +
-        '<a href="https://hoodedhacker32.github.io/learn-elvish/" target="_blank" rel="noopener noreferrer">Learn Elvish</a>' +
-        '<a href="https://hoodedhacker32.github.io/elvish-translator/" target="_blank" rel="noopener noreferrer">Elvish Translator</a>' +
-        '<a href="https://hoodedhacker32.github.io/webshelf/" target="_blank" rel="noopener noreferrer">Webshelf</a>' +
-        '<a href="https://hoodedhacker32.github.io/forge-pc-builder/" target="_blank" rel="noopener noreferrer">Forge PC Builder</a>' +
-      '</div><a class="sb-project-all" href="https://hoodedhacker32.github.io/" target="_blank" rel="noopener noreferrer">More projects</a></aside>';
+      '<p><b>Enjoying StudyNet?</b><br>Take a look at my other projects, including <a href="https://hoodedhacker32.github.io/learn-elvish/" target="_blank" rel="noopener noreferrer">Learn Elvish</a>, <a href="https://hoodedhacker32.github.io/elvish-translator/" target="_blank" rel="noopener noreferrer">Elvish Translator</a>, <a href="https://hoodedhacker32.github.io/webshelf/" target="_blank" rel="noopener noreferrer">Webshelf</a> and <a href="https://hoodedhacker32.github.io/forge-pc-builder/" target="_blank" rel="noopener noreferrer">Forge PC Builder</a>.</p>' +
+      '<a class="btn primary block sb-project-cta" href="https://hoodedhacker32.github.io/" target="_blank" rel="noopener noreferrer">Explore all projects</a></aside>';
   }
   document.addEventListener('click', function (e) {
     var button = e.target.closest('[data-dismiss-projects]');
