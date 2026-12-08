@@ -65,7 +65,7 @@
     if (p.type === 'gen') {
       var g = MX.skills[p.gen].gen(r), mk = p.marks || 5;
       var lo = Math.max(1, Math.round(mk * 0.3)), hi = Math.max(lo + 1, Math.round(mk * 0.7));
-      return { type: 'gen', marks: mk, q: (p.intro ? esc(p.intro) + ' ' : '') + g.q, spec: g.spec, show: g.show, steps: g.steps, cp: g.cp, placeholder: g.placeholder,
+      return { type: 'gen', marks: mk, q: (p.intro ? esc(p.intro) + ' ' : '') + g.q, spec: g.spec, show: g.show, steps: g.steps, cp: g.cp, placeholder: g.placeholder, keys: g.keys,
         scale: true, lo: lo, hi: hi,
         scheme: ['Full marks (' + mk + '): correct answer, in the form asked for.',
           'High partial credit (' + hi + '): correct method all the way through, with one slip, or a correct but unfinished answer.',
@@ -299,7 +299,7 @@
       return '<label class="tick"><input type="radio" name="' + id + '" value="' + esc(o) + '"' + (val === o ? ' checked' : '') + '><span class="tick-box" aria-hidden="true"></span><span>' + esc(o) + '</span></label>';
     }).join('') + '</div>';
     if (p.type === 'gen') return '<div class="grid-box"><label class="sr-only" for="' + id + '-w">Working</label><textarea id="' + id + '-w" data-w="' + id + '" rows="5">' + esc((val && val.w) || '') + '</textarea></div>' +
-      '<div class="ans-line"><span class="ans-l">Answer:</span>' + MX.inputHtml(id, 'Answer', val && val.a, { placeholder: '' }) + '</div>' +
+      '<div class="ans-line"><span class="ans-l">Answer:</span>' + MX.inputHtml(id, 'Answer', val && val.a, { placeholder: '', keys: p.keys }) + '</div>' +
       '<div class="pq-photo"><button type="button" class="btn" data-photo="' + id + '">' + ic('camera') + ' Add a photo of written working</button><span data-photo-out="' + id + '"></span></div>';
     if (p.type === 'fill') {
       var n = 0;

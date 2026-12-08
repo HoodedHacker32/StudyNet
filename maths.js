@@ -269,6 +269,79 @@
     return null;
   }
 
+  /* ── Values at random points (algebraic fractions, changing the subject) ── */
+  function evalAst(a, env) {
+    if (a.n != null) return a.n;
+    if (a.v) { if (!(a.v in env)) throw new Error('letter'); return env[a.v]; }
+    switch (a.op) {
+      case '+': return evalAst(a.a, env) + evalAst(a.b, env);
+      case '-': return evalAst(a.a, env) - evalAst(a.b, env);
+      case '*': return evalAst(a.a, env) * evalAst(a.b, env);
+      case '/': return evalAst(a.a, env) / evalAst(a.b, env);
+      case '^': return Math.pow(evalAst(a.a, env), evalAst(a.b, env));
+      case 'neg': return -evalAst(a.a, env);
+      case 'sqrt': return Math.sqrt(evalAst(a.a, env));
+    }
+    throw new Error('?');
+  }
+  function lettersOf(a, out) {
+    out = out || [];
+    if (!a) return out;
+    if (a.v && out.indexOf(a.v) < 0) out.push(a.v);
+    lettersOf(a.a, out); lettersOf(a.b, out);
+    return out;
+  }
+  function sameValue(a, b) { // equal at several random points (letters from either side)
+    var vs = lettersOf(a, lettersOf(b)), tried = 0, good = 0;
+    for (var t = 0; t < 24 && good < 6; t++) {
+      var env = {};
+      vs.forEach(function (v, i) { env[v] = 1.17 + ((t * 7 + i * 13) % 23) * 0.371 + i * 0.113; });
+      var x, y;
+      try { x = evalAst(a, env); y = evalAst(b, env); } catch (e) { return false; }
+      if (!isFinite(x) || !isFinite(y)) continue;
+      tried++;
+      if (Math.abs(x - y) > 1e-7 * Math.max(1, Math.abs(y))) return false;
+      good++;
+    }
+    return good >= 3;
+  }
+  function numDen(a) { // top-level fraction: { frac, n, d }
+    if (a.op === 'neg') { var r = numDen(a.a); return { frac: r.frac, n: { op: 'neg', a: r.n }, d: r.d }; }
+    if (a.op === '/') return { frac: true, n: a.a, d: a.b };
+    return { frac: false, n: a, d: { n: 1 } };
+  }
+  // Typed like a fraction on paper: with exactly one "/", read it as (everything before)/(everything after).
+  function barRead(str) {
+    var t = clean(str), i = t.indexOf('/');
+    if (i < 0 || t.indexOf('/', i + 1) >= 0) return null;
+    try { return parse('(' + t.slice(0, i) + ')/(' + t.slice(i + 1) + ')'); } catch (e) { return null; }
+  }
+  function hasDiv(a) { return !!a && (a.op === '/' || hasDiv(a.a) || hasDiv(a.b)); }
+  function degOf(a) { // total degree as a polynomial, or null
+    try { var p = poly(a), d = 0; Object.keys(p).forEach(function (k) { var m = unkey(k), s = 0; for (var v in m) s += m[v]; d = Math.max(d, s); }); return d; } catch (e) { return null; }
+  }
+  /* "x < 3", "-2 <= x < 3", "3 > x", "x ≥ -1" → { lo, loInc, hi, hiInc } */
+  function ineqOf(input, v) {
+    var s = clean(input).toLowerCase().replace(/≤|=</g, '<=').replace(/≥|=>/g, '>=').replace(/\s*,?\s*[a-z]\s*∈.*$/, '').replace(/\s+/g, ' ').trim();
+    var parts = s.split(/(<=|>=|<|>)/).map(function (x) { return x.trim(); });
+    if (parts.length !== 3 && parts.length !== 5) return null;
+    var out = { lo: null, loInc: false, hi: null, hiInc: false };
+    function setB(op, num, varLeft) { // varLeft: "x op num"
+      var lt = op[0] === '<', inc = op.length === 2;
+      if (varLeft === lt) { out.hi = num; out.hiInc = inc; } else { out.lo = num; out.loInc = inc; }
+    }
+    if (parts.length === 3) {
+      if (parts[0] === v) setB(parts[1], numVal(parse(parts[2])), true);
+      else if (parts[2] === v) setB(parts[1], numVal(parse(parts[0])), false);
+      else return null;
+    } else {
+      if (parts[2] !== v || (parts[1][0] !== parts[3][0])) return null;
+      setB(parts[1], numVal(parse(parts[0])), false);
+      setB(parts[3], numVal(parse(parts[4])), true);
+    }
+    return out;
+  }
+
   /* ── Marking a typed answer ────────────────────────────────────── */
   // Turns "x = 3 or x = -5", "3, -5", "3 ± 2√2" into numbers.
   function values(input) {
@@ -342,6 +415,54 @@
         if (!good || !ratio) return { ok: false };
         if (Object.keys(L).some(function (k) { return Math.abs(L[k] - Math.round(L[k])) > 1e-9; })) return { ok: false, msg: 'Right equation, but clear the fractions so a, b and c are whole numbers.' };
         return { ok: true };
+      }
+      /* Inequalities: "x < 3", "-2 <= x < 3", "4 ≥ x". spec { kind:'ineq', v, lo, loInc, hi, hiInc } (null = no bound). */
+      if (spec.kind === 'ineq') {
+        var iq = ineqOf(input, spec.v || 'x');
+        if (!iq) return { ok: false, msg: 'Write it like ' + (spec.lo != null && spec.hi != null ? '−2 ≤ x < 3' : 'x ≤ 4') + ' (type <= for ≤ and >= for ≥).' };
+        var same = function (a, b) { return a == null ? b == null : b != null && Math.abs(a - b) < 1e-9; };
+        if (same(iq.lo, spec.lo) && same(iq.hi, spec.hi)) {
+          if ((spec.lo == null || iq.loInc === spec.loInc) && (spec.hi == null || iq.hiInc === spec.hiInc)) return { ok: true };
+          return { ok: false, msg: 'Nearly: the number is right, but check whether it is included (≤ or ≥) or not (< or >).' };
+        }
+        if (same(iq.lo, spec.hi) && same(iq.hi, spec.lo) && (spec.lo == null || spec.hi == null)) return { ok: false, msg: 'The number is right, but the sign points the wrong way. Did you divide by a negative? Then the sign flips.' };
+        return { ok: false };
+      }
+      /* A list of whole numbers: "{1, 2, 3}", "1, 2, 3", "x = -1, 0, 1". spec { kind:'set', vals:[...] } */
+      if (spec.kind === 'set') {
+        if (/[<>≤≥]/.test(input)) return { ok: false, msg: 'List the values, like {1, 2, 3}.' };
+        var sv = values(clean(input).replace(/[{}]/g, ' ').replace(/^\s*[a-z]\s*(∈|=)\s*/i, ''));
+        sv = sv.filter(function (v, i) { return sv.indexOf(v) === i; });
+        if (sameSet(sv, spec.vals)) return { ok: true };
+        if (sv.length === spec.vals.length + 1 || sv.length === spec.vals.length - 1) return { ok: false, msg: 'Close: check the values at each end. Is the end number included?' };
+        return { ok: false };
+      }
+      /* Algebraic fractions: any equal expression (checked at random values). form 'simplest' also needs the top and bottom
+         no more complicated than the answer; form 'single' needs one fraction. spec { kind:'rational', expr, form, degN, degD } */
+      if (spec.kind === 'rational') {
+        var rin = input.replace(/^\s*[a-z]\s*=\s*/i, ''), ra = parse(rin), want2 = parse(spec.expr);
+        if (!sameValue(ra, want2)) { var bar = barRead(rin); if (bar && sameValue(bar, want2)) ra = bar; else return { ok: false }; }
+        var nd = numDen(ra);
+        if (spec.form === 'single' && !nd.frac) return { ok: false, msg: 'Equal, but write it as a single fraction (one line on top, one on the bottom).' };
+        if (spec.form === 'single' && nd.frac && (hasDiv(nd.n) || hasDiv(nd.d))) return { ok: false, msg: 'Equal, but write it as a single fraction (no fractions inside it).' };
+        if (spec.form === 'simplest') {
+          var dn = degOf(nd.n), dd = nd.frac ? degOf(nd.d) : 0;
+          if (dn == null || dd == null || dn > spec.degN || dd > spec.degD) return { ok: false, msg: 'That’s equal, but it isn’t in its simplest form yet. Factorise the top and bottom and cancel.' };
+          if (nd.frac && hasDiv(nd.n)) return { ok: false, msg: 'Equal, but write it as one fraction.' };
+        }
+        return { ok: true };
+      }
+      /* Changing the subject: "x = (r+q)/p". spec { kind:'subject', v, expr } */
+      if (spec.kind === 'subject') {
+        var sp = clean(input).split('=');
+        var lhs = sp.length === 2 ? sp[0].trim().toLowerCase() : spec.v, rhs = sp.length === 2 ? sp[1] : sp[0];
+        if (sp.length > 2) return { ok: false };
+        if (lhs !== spec.v) return { ok: false, msg: 'Start your answer with ' + spec.v + ' = …' };
+        var rast = parse(rhs), wantS = parse(spec.expr);
+        if (lettersOf(rast).indexOf(spec.v) >= 0) return { ok: false, msg: spec.v + ' should only be on the left: get it on its own.' };
+        if (sameValue(rast, wantS)) return { ok: true };
+        var barS = barRead(rhs);
+        return { ok: !!(barS && sameValue(barS, wantS)) };
       }
       // expressions
       var ast = parse(input), want = MX.poly(spec.expr), have = poly(ast);
@@ -512,12 +633,14 @@
     return MX.m(s.replace(/√\(/g, 'sqrt(').replace(/√(\d+|[a-z])/g, 'sqrt($1)'));
   };
   var KEYS = [['x', 'x'], ['y', 'y'], ['²', '^2'], ['xⁿ', '^'], ['√', '√'], ['(', '('], [')', ')'], ['/', '/'], ['±', '±'], ['=', '=']];
+  var KEYSETS = { ineq: [['x', 'x'], ['<', '<'], ['≤', '≤'], ['>', '>'], ['≥', '≥'], ['−', '-'], ['/', '/']], set: [['{', '{'], ['}', '}'], [',', ', '], ['−', '-']],
+    frac: [['x', 'x'], ['²', '^2'], ['(', '('], [')', ')'], ['/', '/'], ['=', '=']] };
   MX.inputHtml = function (id, label, value, opts) {
     opts = opts || {};
     return '<div class="mxin" data-mxin>' +
       '<input class="input mxin-box" id="' + id + '" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="' + escH(label || 'Answer') + '"' +
         (opts.placeholder ? ' placeholder="' + escH(opts.placeholder) + '"' : '') + ' value="' + escH(value || '') + '" aria-describedby="' + id + '-pv">' +
-      '<div class="mxin-keys" role="toolbar" aria-label="Maths keys (arrow keys move between them)">' + KEYS.map(function (k, i) {
+      '<div class="mxin-keys" role="toolbar" aria-label="Maths keys (arrow keys move between them)">' + (KEYSETS[opts.keys] || KEYS).map(function (k, i) {
         return '<button type="button" class="mxk" data-ins="' + escH(k[1]) + '" tabindex="' + (i ? -1 : 0) + '" aria-label="Insert ' + escH(k[0]) + '">' + k[0] + '</button>';
       }).join('') + '</div>' +
       '<div class="mxin-pv" id="' + id + '-pv">' + (value ? 'Reads as ' + MX.preview(value) : '') + '</div></div>';
@@ -900,6 +1023,183 @@
           { h: 'Signs:', t: P > 0 ? 'the product is positive, so both numbers have the same sign: ' + (Sm > 0 ? 'both positive' : 'both negative') + ' (because they add to ' + num(Sm) + ').' : 'the product is negative, so one is positive and one is negative. The bigger one takes the sign of ' + num(Sm) + '.' },
           { h: 'Check:', t: MX.m(paren(p) + ' * ' + paren(q) + ' = ' + num(P)) + ' and ' + MX.m(num(p) + ' + ' + paren(q) + ' = ' + num(Sm)) + '.' },
           { h: 'Answer:', t: MX.m(num(p) + ', ' + num(q)) }], cp: [] };
+    }),
+    /* ── Inequalities (class notes 23–26 Nov) ── */
+    S('ineq', 'Solve inequalities', 'Like equations, but dividing by a negative flips the sign', function (r) {
+      var ops = ['<', '<=', '>', '>='], op = pick(r, ops), k, a, c, b, d, bracket = r() < 0.35, v = 'x', A, Bk, text, steps = [];
+      do { a = nz(r, -4, 9); c = nz(r, -4, 9); } while (a === c || (a < 0 && c < 0));
+      k = nz(r, -6, 6); b = nz(r, -12, 12);
+      d = (a - c) * k + b; // so x = k makes both sides equal
+      var L, R;
+      if (bracket && a > 1 && b % a === 0) { L = a + br(lin(1, b / a)); } else { bracket = false; L = lin(a, b); }
+      R = lin(c, d);
+      var co = a - c, rhs = d - b, flip = co < 0, sym = function (o) { return o.replace('<=', '≤').replace('>=', '≥'); };
+      var fin = flip ? { '<': '>', '<=': '>=', '>': '<', '>=': '<=' }[op] : op;
+      var show = 'x ' + sym(fin) + ' ' + num(k);
+      if (bracket) steps.push({ h: 'Multiply out the bracket:', t: MX.m(lin(a, b)) + ' ' + sym(op) + ' ' + MX.m(R) });
+      steps.push({ h: 'x terms to the left, numbers to the right', t: '(change side, change sign): ' + MX.m(ps([[a, 'x'], [-c, 'x']])) + ' ' + sym(op) + ' ' + MX.m(num(d) + ' ' + sgn(-b)) });
+      steps.push({ h: 'Simplify:', t: MX.m(ps([[co, 'x']])) + ' ' + sym(op) + ' ' + MX.m(num(rhs)) });
+      steps.push(flip ? { h: 'Divide both sides by ' + num(co) + '.', t: 'It’s a <b>negative</b> number, so the sign <b>flips</b>: ' + sym(op) + ' becomes ' + sym(fin) + '. ' + MX.m(show) }
+        : { h: 'Divide both sides by ' + co + ':', t: (co === 1 ? 'nothing to divide. ' : '') + MX.m(show) });
+      steps.push({ h: 'On a number line:', t: (fin.length === 2 ? 'a <b>filled</b> dot at ' + num(k) + ' (it is included)' : 'an <b>empty</b> dot at ' + num(k) + ' (it is not included)') + ', with a heavy line going ' + (fin[0] === '<' ? 'left' : 'right') + ' (x ∈ ℝ).' });
+      var lo = fin[0] === '>' ? k : null, hi = fin[0] === '<' ? k : null;
+      return { q: 'Solve ' + MX.m(L) + ' ' + sym(op) + ' ' + MX.m(R) + ', ' + MX.m('x') + ' ∈ ℝ.', spec: { kind: 'ineq', v: 'x', lo: lo, loInc: fin === '>=', hi: hi, hiInc: fin === '<=' },
+        show: MX.m(show), keys: 'ineq', placeholder: 'e.g. x <= 4  (type <= for ≤)', hint: 'Solve it like an equation. If you multiply or divide by a negative number, flip the sign.',
+        steps: steps, cp: [] };
+    }),
+    S('ineqDouble', 'Double inequalities', 'Whatever you do to one part, do to all three parts', function (r) {
+      var a = pick(r, [2, 3, 4, 5, -2, -3, 2, 3]), b = nz(r, -9, 9), k1 = ri(r, -5, 2), k2 = k1 + ri(r, 2, 6);
+      var opL = pick(r, ['<', '<=']), opR = pick(r, ['<', '<=']), sym = function (o) { return o.replace('<=', '≤'); };
+      // a > 0: a*k1 + b  opL  ax + b  opR  a*k2 + b.  a < 0: the outside numbers swap round.
+      var L = a > 0 ? a * k1 + b : a * k2 + b, R = a > 0 ? a * k2 + b : a * k1 + b;
+      var mid = lin(a, b), q = MX.m(num(L)) + ' ' + sym(opL) + ' ' + MX.m(mid) + ' ' + sym(opR) + ' ' + MX.m(num(R));
+      var lowInc = a > 0 ? opL === '<=' : opR === '<=', highInc = a > 0 ? opR === '<=' : opL === '<=';
+      var show = num(k1) + ' ' + (lowInc ? '≤' : '<') + ' x ' + (highInc ? '≤' : '<') + ' ' + num(k2);
+      var steps = [{ h: 'Get x on its own, in the middle.', t: 'Whatever you do to one part, do to <b>all three</b> parts.' },
+        { h: (b > 0 ? 'Take ' + b + ' from' : 'Add ' + (-b) + ' to') + ' all three parts:', t: MX.m(num(L - b)) + ' ' + sym(opL) + ' ' + MX.m(ps([[a, 'x']])) + ' ' + sym(opR) + ' ' + MX.m(num(R - b)) },
+        a > 0 ? { h: 'Divide all three parts by ' + a + ':', t: MX.m(show) }
+          : { h: 'Divide all three parts by ' + a + '.', t: 'It’s negative, so both signs flip. ' + MX.m(num(k2)) + ' ' + (highInc ? '≥' : '>') + ' x ' + (lowInc ? '≥' : '>') + ' ' + MX.m(num(k1)) + ', which reads the same as ' + MX.m(show) + '.' },
+        { h: 'On a number line:', t: (lowInc ? 'filled' : 'empty') + ' dot at ' + num(k1) + ', ' + (highInc ? 'filled' : 'empty') + ' dot at ' + num(k2) + ', heavy line between them.' }];
+      return { q: 'Solve ' + q + ', ' + MX.m('x') + ' ∈ ℝ.', spec: { kind: 'ineq', v: 'x', lo: k1, loInc: lowInc, hi: k2, hiInc: highInc },
+        show: MX.m(show), keys: 'ineq', placeholder: 'e.g. -2 <= x < 3', hint: 'Do the same thing to all three parts until x is on its own in the middle.', steps: steps, cp: [] };
+    }),
+    S('ineqSet', 'List the solution set (ℕ or ℤ)', 'Solve, then list the whole numbers that work', function (r) {
+      var dbl = r() < 0.5, set = dbl ? 'Z' : pick(r, ['N', 'N', 'Z']), a = pick(r, [2, 3, 4, 5]), b = nz(r, -8, 8), steps = [], vals = [], q, i;
+      var symS = set === 'N' ? 'ℕ' : 'ℤ';
+      if (!dbl) { // a x + b  op  c, x ∈ N (op < or <=) → x ≤ k
+        var k = ri(r, 2, 6), op = pick(r, ['<', '<=']), c = a * k + b + (op === '<' ? 0 : 0);
+        var top = op === '<=' ? k : k - 1, low = set === 'N' ? 1 : null;
+        if (set === 'Z') { set = 'N'; symS = 'ℕ'; low = 1; } // single inequalities only have a finite list in ℕ
+        for (i = low; i <= top; i++) vals.push(i);
+        q = 'Solve ' + MX.m(lin(a, b)) + ' ' + (op === '<=' ? '≤' : '<') + ' ' + MX.m(num(c)) + ', where ' + MX.m('x') + ' ∈ ' + symS + ', and <b>list</b> the values of ' + MX.m('x') + '.';
+        steps = [{ h: (b > 0 ? 'Take ' + b + ' from' : 'Add ' + (-b) + ' to') + ' both sides:', t: MX.m(ps([[a, 'x']])) + ' ' + (op === '<=' ? '≤' : '<') + ' ' + MX.m(num(c - b)) },
+          { h: 'Divide by ' + a + ':', t: MX.m('x') + ' ' + (op === '<=' ? '≤' : '<') + ' ' + MX.m(num(k)) },
+          { h: 'x ∈ ℕ', t: 'means natural numbers: 1, 2, 3, … So list them from 1 up to ' + (op === '<=' ? k + ' (included)' : k + ', but not ' + k + ' itself') + '.' },
+          { h: 'Answer:', t: MX.m('{' + vals.join(', ') + '}') }];
+      } else { // L op1 a x + b op2 R, x ∈ Z
+        var k1 = ri(r, -4, 1), k2 = k1 + ri(r, 2, 5), o1 = pick(r, ['<', '<=']), o2 = pick(r, ['<', '<=']);
+        var Lb = a * k1 + b, Rb = a * k2 + b;
+        var from = o1 === '<=' ? k1 : k1 + 1, to = o2 === '<=' ? k2 : k2 - 1;
+        for (i = from; i <= to; i++) vals.push(i);
+        q = '<b>List</b> the elements of the solution set of ' + MX.m(num(Lb)) + ' ' + (o1 === '<=' ? '≤' : '<') + ' ' + MX.m(lin(a, b)) + ' ' + (o2 === '<=' ? '≤' : '<') + ' ' + MX.m(num(Rb)) + ', ' + MX.m('x') + ' ∈ ℤ.';
+        steps = [{ h: (b > 0 ? 'Take ' + b + ' from' : 'Add ' + (-b) + ' to') + ' all three parts:', t: MX.m(num(Lb - b)) + ' ' + (o1 === '<=' ? '≤' : '<') + ' ' + MX.m(ps([[a, 'x']])) + ' ' + (o2 === '<=' ? '≤' : '<') + ' ' + MX.m(num(Rb - b)) },
+          { h: 'Divide all three parts by ' + a + ':', t: MX.m(num(k1)) + ' ' + (o1 === '<=' ? '≤' : '<') + ' x ' + (o2 === '<=' ? '≤' : '<') + ' ' + MX.m(num(k2)) },
+          { h: 'x ∈ ℤ', t: 'means integers (positive, negative and 0). ' + (o1 === '<=' ? num(k1) + ' is included' : num(k1) + ' is not included') + '; ' + (o2 === '<=' ? num(k2) + ' is included' : num(k2) + ' is not included') + '.' },
+          { h: 'Answer:', t: MX.m('{' + vals.join(', ') + '}') }];
+      }
+      return { q: q, spec: { kind: 'set', vals: vals }, show: MX.m('{' + vals.join(', ') + '}'), keys: 'set', placeholder: 'e.g. {1, 2, 3}',
+        hint: 'Solve it first. Then list the whole numbers that fit: ℕ = {1, 2, 3, …}, ℤ = {…, −2, −1, 0, 1, 2, …}.', steps: steps, cp: [] };
+    }),
+
+    /* ── Algebraic fractions (class notes 27 Nov – 3 Dec) ── */
+    S('algSimp', 'Simplify algebraic fractions', 'Factorise the top and bottom, then cancel', function (r) {
+      var t = ri(r, 0, 3), top, bot, ans, steps, degN, degD, v = 'x';
+      if (t === 0) { // 6xy/3y → 2x
+        var g = pick(r, [2, 3, 4, 5]), m = pick(r, [2, 3, 4, 6]), A = pick(r, [['x', 'y'], ['a', 'b'], ['p', 'q']]);
+        top = (g * m) + A[0] + A[1]; bot = g + A[1]; ans = m + A[0]; degN = 1; degD = 0;
+        steps = [{ h: 'Cancel what is on the top and the bottom:', t: MX.m(String(g * m)) + ' ÷ ' + g + ' = ' + m + ', and ' + MX.m(A[1]) + ' cancels with ' + MX.m(A[1]) + '.' }, { h: 'Answer:', t: MX.m(ans) }];
+      } else if (t === 1) { // (10x+5)/(2x+1) = 5
+        var k = pick(r, [2, 3, 4, 5, 6]), p = ri(r, 1, 4), q2 = nz(r, -5, 7); if (gcd(p, q2) !== 1) q2 = 1;
+        top = lin(k * p, k * q2); bot = lin(p, q2); ans = String(k); degN = 0; degD = 0;
+        steps = [{ h: 'Factorise the top:', t: 'take out ' + k + ': ' + MX.m(top) + ' = ' + MX.m(k + br(bot)) }, { h: 'Cancel', t: 'the matching bracket ' + MX.m(br(bot)) + ' on the top and bottom.' }, { h: 'Answer:', t: MX.m(ans) }];
+      } else if (t === 2) { // (x^2 - 9)/(x - 3) or (x^2 + x - 2)/(x + 2)
+        var p2 = nz(r, -7, 7), q3; do { q3 = nz(r, -7, 7); } while (q3 === p2);
+        top = ps([[1, 'x^2'], [p2 + q3, 'x'], [p2 * q3, '']]); bot = lin(1, q3); ans = lin(1, p2); degN = 1; degD = 0;
+        steps = [{ h: 'Factorise the top:', t: 'two numbers that multiply to ' + num(p2 * q3) + ' and add to ' + num(p2 + q3) + ': ' + num(p2) + ' and ' + num(q3) + '. So ' + MX.m(top) + ' = ' + MX.m(br(lin(1, p2)) + br(lin(1, q3))) + '.' },
+          { h: 'Cancel', t: MX.m(br(bot)) + ' on the top and the bottom.' }, { h: 'Answer:', t: MX.m(ans) }];
+      } else { // (x+p)(x+q) / ((ax+b)(x+q))
+        var pp = nz(r, -6, 6), qq, a3 = pick(r, [2, 3, 4]), b3 = nz(r, -5, 5); do { qq = nz(r, -6, 6); b3 = nz(r, -5, 5); } while (qq === pp || gcd(a3, b3) !== 1 || a3 * qq === b3 || a3 * pp === b3);
+        top = ps([[1, 'x^2'], [pp + qq, 'x'], [pp * qq, '']]); bot = expandTerms(br(lin(a3, b3)) + '*' + br(lin(1, qq)));
+        ans = 'frac(' + lin(1, pp) + ', ' + lin(a3, b3) + ')'; degN = 1; degD = 1;
+        steps = [{ h: 'Factorise the top:', t: MX.m(top) + ' = ' + MX.m(br(lin(1, pp)) + br(lin(1, qq))) },
+          { h: 'Factorise the bottom', t: '(multiply ' + a3 + ' × ' + num(b3 * qq) + ' and split the middle term): ' + MX.m(bot) + ' = ' + MX.m(br(lin(a3, b3)) + br(lin(1, qq))) },
+          { h: 'Cancel', t: 'the matching bracket ' + MX.m(br(lin(1, qq))) + '.' }, { h: 'Answer:', t: MX.m(ans) }];
+      }
+      return { q: 'Simplify ' + MX.m('frac(' + top + ', ' + bot + ')') + '.', spec: { kind: 'rational', expr: '(' + top + ')/(' + bot + ')', form: 'simplest', degN: degN, degD: degD },
+        show: MX.m(ans), keys: 'frac', placeholder: 'e.g. (x - 4)/(4x - 1)', hint: 'Factorise the top and the bottom fully, then cancel any bracket (or letter) that is on both.', steps: steps, cp: [] };
+    }),
+    S('algMulDiv', 'Multiply and divide algebraic fractions', 'Factorise, cancel; to divide, Keep Flip Change', function (r) {
+      var div = r() < 0.5, p = nz(r, -6, 6), q, s = pick(r, [2, 3, 4, 5]), t = pick(r, [2, 3, 4, 6]), steps = [], Q, ans, g;
+      do { q = nz(r, -6, 6); } while (q === p);
+      if (!div) { // x(x+p)/(s(x+q)) × t(x+q)/(x+p) = t x / s
+        var A = ps([[1, 'x^2'], [p, 'x']]), B = lin(s, s * q), C = lin(t, t * q), D = lin(1, p);
+        g = gcd(t, s); var tn = t / g, sd = s / g;
+        ans = sd === 1 ? ps([[tn, 'x']]) : 'frac(' + ps([[tn, 'x']]) + ', ' + sd + ')';
+        Q = 'Simplify ' + MX.m('frac(' + A + ', ' + B + ') * frac(' + C + ', ' + D + ')') + '.';
+        steps = [{ h: 'Factorise every part:', t: MX.m('frac(x' + br(lin(1, p)) + ', ' + s + br(lin(1, q)) + ') * frac(' + t + br(lin(1, q)) + ', ' + br(lin(1, p)) + ')') },
+          { h: 'Cancel', t: 'the brackets on a top and a bottom: ' + MX.m(br(lin(1, p))) + ' and ' + MX.m(br(lin(1, q))) + '.' },
+          { h: 'Multiply what is left', t: '(top by top, bottom by bottom): ' + MX.m('frac(' + t + 'x, ' + s + ')') + (g > 1 ? ' = ' + MX.m(ans) : '') }];
+        Q = { q: Q, expr: '(' + A + ')/(' + B + ')*(' + C + ')/(' + D + ')', degN: 1, degD: sd === 1 ? 0 : 0 };
+      } else { // (x+p)(x+r)/(s(x+q)) ÷ (x+r)/(t(x+q)) = t(x+p)/s
+        var rr; do { rr = nz(r, -6, 6); } while (rr === q || rr === p);
+        var A2 = ps([[1, 'x^2'], [p + rr, 'x'], [p * rr, '']]), B2 = lin(s, s * q), C2 = lin(1, rr), D2 = lin(t, t * q);
+        g = gcd(t, s); var tn2 = t / g, sd2 = s / g, numr = expandTerms(tn2 + '*' + br(lin(1, p)));
+        ans = sd2 === 1 ? numr : 'frac(' + numr + ', ' + sd2 + ')';
+        Q = 'Simplify ' + MX.m('frac(' + A2 + ', ' + B2 + ')') + ' ÷ ' + MX.m('frac(' + C2 + ', ' + D2 + ')') + '.';
+        steps = [{ h: 'Keep, Flip, Change:', t: 'keep the first, flip the second, change ÷ to ×: ' + MX.m('frac(' + A2 + ', ' + B2 + ') * frac(' + D2 + ', ' + C2 + ')') },
+          { h: 'Factorise every part:', t: MX.m('frac(' + br(lin(1, p)) + br(lin(1, rr)) + ', ' + s + br(lin(1, q)) + ') * frac(' + t + br(lin(1, q)) + ', ' + br(lin(1, rr)) + ')') },
+          { h: 'Cancel', t: MX.m(br(lin(1, rr))) + ' and ' + MX.m(br(lin(1, q))) + '.' },
+          { h: 'Multiply what is left:', t: MX.m('frac(' + t + br(lin(1, p)) + ', ' + s + ')') + (' = ' + MX.m(ans)) }];
+        Q = { q: Q, expr: '(' + A2 + ')/(' + B2 + ')/((' + C2 + ')/(' + D2 + '))', degN: 1, degD: 0 };
+      }
+      return { q: Q.q, spec: { kind: 'rational', expr: Q.expr, form: 'simplest', degN: Q.degN, degD: Q.degD }, show: MX.m(ans), keys: 'frac', placeholder: 'e.g. 2x/3',
+        hint: div ? 'Keep the first fraction, Flip the second, Change ÷ to ×. Then factorise everything and cancel.' : 'Factorise every top and bottom, cancel matching brackets, then multiply what is left.', steps: steps, cp: [] };
+    }),
+    S('algAdd', 'Add and subtract algebraic fractions', 'Common denominator, then one fraction', function (r) {
+      var t = ri(r, 0, 2), Q, expr, ans, steps, degD;
+      if (t < 2) { // (ax+b)/p ± (cx+d)/q [± (ex+f)/s]
+        var ds = pick(r, [[8, 4, 2], [3, 6, 2], [4, 6, 3], [5, 10, 2], [2, 3, 6], [4, 3, 2]]), three = t === 1;
+        var terms = [], i, L = 1, n = three ? 3 : 2;
+        for (i = 0; i < n; i++) { terms.push({ a: ri(r, 1, 5), b: ri(r, -6, 6), d: ds[i], s: i === 0 ? 1 : pick(r, [1, -1]) }); L = lcm(L, ds[i]); }
+        var nx = 0, nc = 0;
+        terms.forEach(function (o) { var m = L / o.d; nx += o.s * m * o.a; nc += o.s * m * o.b; });
+        if (!nx) { terms[0].a++; nx += L / terms[0].d; }
+        Q = terms.map(function (o, j) { return (j ? (o.s < 0 ? ' - ' : ' + ') : '') + 'frac(' + lin(o.a, o.b) + ', ' + o.d + ')'; }).join('');
+        expr = terms.map(function (o) { return (o.s < 0 ? '-' : '+') + '(' + lin(o.a, o.b) + ')/' + o.d; }).join('');
+        var numer = lin(nx, nc), gg = gcd(gcd(nx, nc), L);
+        ans = 'frac(' + numer + ', ' + L + ')' + (gg > 1 ? ' = frac(' + lin(nx / gg, nc / gg) + ', ' + L / gg + ')' : '');
+        steps = [{ h: 'Common denominator:', t: 'the LCM of ' + terms.map(function (o) { return o.d; }).join(', ') + ' is ' + L + '.' },
+          { h: 'Multiply each top', t: 'by what its bottom goes into ' + L + ': ' + MX.m('frac(' + terms.map(function (o, j) { return (j ? (o.s < 0 ? ' - ' : ' + ') : '') + (L / o.d) + br(lin(o.a, o.b)); }).join('') + ', ' + L + ')') },
+          { h: 'Multiply out and collect:', t: MX.m('frac(' + numer + ', ' + L + ')') + (gg > 1 ? ' = ' + MX.m('frac(' + lin(nx / gg, nc / gg) + ', ' + L / gg + ')') : '') }];
+        degD = 0; ans = gg > 1 ? 'frac(' + lin(nx / gg, nc / gg) + ', ' + L / gg + ')' : 'frac(' + numer + ', ' + L + ')';
+      } else { // a/(x+p) ± b/(x+q)
+        var a = ri(r, 1, 5), b = ri(r, 1, 5), p = nz(r, -5, 5), q, sg = pick(r, [1, -1]);
+        do { q = nz(r, -5, 5); } while (q === p);
+        Q = 'frac(' + a + ', ' + lin(1, p) + ')' + (sg < 0 ? ' - ' : ' + ') + 'frac(' + b + ', ' + lin(1, q) + ')';
+        expr = a + '/(' + lin(1, p) + ')' + (sg < 0 ? '-' : '+') + b + '/(' + lin(1, q) + ')';
+        var nx2 = a + sg * b, nc2 = a * q + sg * b * p, numer2 = ps([[nx2, 'x'], [nc2, '']]);
+        ans = 'frac(' + numer2 + ', ' + br(lin(1, p)) + br(lin(1, q)) + ')';
+        steps = [{ h: 'Common denominator:', t: 'multiply the bottoms: ' + MX.m(br(lin(1, p)) + br(lin(1, q))) + '.' },
+          { h: 'Cross-multiply the tops:', t: MX.m('frac(' + a + br(lin(1, q)) + (sg < 0 ? ' - ' : ' + ') + b + br(lin(1, p)) + ', ' + br(lin(1, p)) + br(lin(1, q)) + ')') },
+          { h: 'Multiply out the top and collect:', t: MX.m(expandTerms(a + '*' + br(lin(1, q)))) + ' ' + (sg < 0 ? '−' : '+') + ' ' + MX.m(br(expandTerms(b + '*' + br(lin(1, p))))) + ' = ' + MX.m(numer2) },
+          { h: 'Answer:', t: MX.m(ans) + '. You can leave the bottom in brackets.' }];
+        degD = 2;
+      }
+      return { q: 'Write ' + MX.m(Q) + ' as a single fraction.', spec: { kind: 'rational', expr: expr, form: 'single', degN: 1, degD: degD }, show: MX.m(ans), keys: 'frac',
+        placeholder: t < 2 ? 'e.g. (5x + 6)/8' : 'e.g. (5x + 7)/((x + 1)(x + 2))', hint: 'Find a common denominator, multiply each top by what its bottom was multiplied by, then collect the top into one.', steps: steps, cp: [] };
+    }),
+    S('subject', 'Change the subject of a formula', 'Get one letter on its own: what moves across changes to the opposite', function (r) {
+      var T = [
+        function () { var a = pick(r, [2, 3, 4, 5]), b = pick(r, [2, 3, 5]), c = pick(r, [6, 10, 12, 15]); return { f: a + 'x - ' + b + 'y = ' + c, v: 'x', ans: '(' + c + ' + ' + b + 'y)/' + a, show: 'x = frac(' + c + ' + ' + b + 'y, ' + a + ')',
+          steps: [['Move ' + MX.m('-' + b + 'y') + ' across', '(it becomes +): ' + MX.m(a + 'x = ' + c + ' + ' + b + 'y')], ['Divide both sides by ' + a + ':', MX.m('x = frac(' + c + ' + ' + b + 'y, ' + a + ')')]] }; },
+        function () { return { f: 'px - q = r', v: 'x', ans: '(r + q)/p', show: 'x = frac(r + q, p)', steps: [['Move −q across', '(it becomes +q): ' + MX.m('px = r + q')], ['Divide both sides by p:', MX.m('x = frac(r + q, p)')]] }; },
+        function () { return { f: 'pq + r = s', v: 'p', ans: '(s - r)/q', show: 'p = frac(s - r, q)', steps: [['Move +r across', '(it becomes −r): ' + MX.m('pq = s - r')], ['Divide both sides by q:', MX.m('p = frac(s - r, q)')]] }; },
+        function () { return { f: 'u^2 + 2as = v^2', v: 's', ans: '(v^2 - u^2)/(2a)', show: 's = frac(v^2 - u^2, 2a)', steps: [['Move u² across', '(it becomes −u²): ' + MX.m('2as = v^2 - u^2')], ['Divide both sides by 2a:', MX.m('s = frac(v^2 - u^2, 2a)')]] }; },
+        function () { return { f: 'v = u + at', v: 't', ans: '(v - u)/a', show: 't = frac(v - u, a)', steps: [['Swap sides so t is on the left:', MX.m('u + at = v')], ['Move u across:', MX.m('at = v - u')], ['Divide by a:', MX.m('t = frac(v - u, a)')]] }; },
+        function () { var k = pick(r, [3, 4, 5]), m = pick(r, [2, 3]), n = pick(r, [2, 4, 5]); return { f: k + 'r - ' + m + 'p = ' + n + 'q', v: 'r', ans: '(' + n + 'q + ' + m + 'p)/' + k, show: 'r = frac(' + n + 'q + ' + m + 'p, ' + k + ')',
+          steps: [['Move −' + m + 'p across', '(it becomes +' + m + 'p): ' + MX.m(k + 'r = ' + n + 'q + ' + m + 'p')], ['Divide by ' + k + ':', MX.m('r = frac(' + n + 'q + ' + m + 'p, ' + k + ')')]] }; },
+        function () { return { f: 'x(y + z) = w', v: 'y', ans: 'w/x - z', show: 'y = frac(w, x) - z', steps: [['Divide both sides by x:', MX.m('y + z = frac(w, x)')], ['Move z across:', MX.m('y = frac(w, x) - z') + ' (or ' + MX.m('frac(w - xz, x)') + ')']] }; },
+        function () { var k = pick(r, [2, 3, 4, 5]); return { f: 's + frac(t, ' + k + ') = r', v: 't', ans: k + '(r - s)', show: 't = ' + k + '(r - s)', steps: [['Move s across:', MX.m('frac(t, ' + k + ') = r - s')], ['Multiply both sides by ' + k + ':', MX.m('t = ' + k + '(r - s)')]] }; },
+        function () { var k = pick(r, [2, 3, 4]); return { f: 'w = frac(r + s, ' + k + ')', v: 'r', ans: k + 'w - s', show: 'r = ' + k + 'w - s', steps: [['Multiply both sides by ' + k + ':', MX.m(k + 'w = r + s')], ['Move s across:', MX.m('r = ' + k + 'w - s')]] }; },
+        function () { var k = pick(r, [2, 3]), m = pick(r, [3, 4, 5]); return { f: k + 'p + frac(' + m + 'q, r) = s', v: 'q', ans: 'r(s - ' + k + 'p)/' + m, show: 'q = frac(r(s - ' + k + 'p), ' + m + ')',
+          steps: [['Move ' + k + 'p across:', MX.m('frac(' + m + 'q, r) = s - ' + k + 'p')], ['Multiply both sides by r:', MX.m(m + 'q = r(s - ' + k + 'p)')], ['Divide by ' + m + ':', MX.m('q = frac(r(s - ' + k + 'p), ' + m + ')')]] }; },
+        function () { var k = pick(r, [2, 3, 4]); return { f: 'p = frac(q - t, ' + k + 't)', v: 't', ans: 'q/(' + k + 'p + 1)', show: 't = frac(q, ' + k + 'p + 1)',
+          steps: [['Multiply both sides by ' + k + 't:', MX.m(k + 'tp = q - t')], ['Get the t terms together:', MX.m(k + 'tp + t = q')], ['Take t out as a factor:', MX.m('t(' + k + 'p + 1) = q')], ['Divide by (' + k + 'p + 1):', MX.m('t = frac(q, ' + k + 'p + 1)')]] }; }
+      ];
+      var o = pick(r, T)();
+      return { q: 'Make ' + MX.m(o.v) + ' the subject of ' + MX.m(o.f) + '.', spec: { kind: 'subject', v: o.v, expr: o.ans }, show: MX.m(o.show), keys: 'frac', placeholder: 'e.g. ' + o.v + ' = (r + q)/p',
+        hint: 'Undo what has been done to ' + o.v + ', one step at a time. Whatever moves across the equals sign becomes the opposite operation.',
+        steps: o.steps.map(function (s) { return { h: s[0], t: s[1] }; }).concat([{ h: 'Answer:', t: MX.m(o.show) }]), cp: [] };
     })
   ].forEach(function (s) {
     var g = s.gen;
@@ -1003,7 +1303,7 @@
         el.innerHTML = skillPills() + '<div class="skill"><div class="skill-top">' + head() + '</div>' +
           (ex ? '<div class="skill-example"><h3>New skill: watch one being done first</h3>' + api.stepsHtml(ex.steps, ex.q) + '<p class="skill-foot">Then try the question below. Stuck? Press <b>Show me how</b>.</p></div>' : '') +
           '<div class="skill-q" id="sk-q">' + (ex ? '<span class="skill-try">Your turn: </span>' : '') + q.q + '</div>' +
-          '<form class="skill-form" id="sk-form" novalidate>' + MX.inputHtml('sk-in', 'Your answer', '', { placeholder: q.placeholder || 'Type your answer' }) +
+          '<form class="skill-form" id="sk-form" novalidate>' + MX.inputHtml('sk-in', 'Your answer', '', { placeholder: q.placeholder || 'Type your answer', keys: q.keys }) +
           '<details class="skill-work"><summary>Show your working (optional)</summary><textarea id="sk-w" class="ex-ta" rows="3" aria-label="Your working" placeholder="One step per line"></textarea>' +
           '<p class="skill-foot">If your answer is wrong but your method is right, it counts half, like method marks in an exam.</p></details>' +
           '<div class="skill-btns"><button type="submit" class="btn primary">' + ic('check') + ' Submit</button>' +

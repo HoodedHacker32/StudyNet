@@ -9,10 +9,18 @@ window.SN_DATA = window.SN_DATA || {};
 
   var y2 = {
     blurb: 'Maths: algebra',
-    exam: '<b>Feeling rusty?</b> Start with <b>Back to basics</b>. <b>In your class notes so far:</b> factorising (all four types), quadratic equations, simultaneous equations, long division in algebra and equations with fractions. Bring your calculator and log tables.',
+    exam: '<b>Algebra exam: Wednesday 9 December.</b> Start with <b>The algebra exam</b> topic for what’s on it. <b>New since November:</b> inequalities, algebraic fractions and changing the subject. Feeling rusty? Start with <b>Back to basics</b>. Bring your calculator and log tables.',
     store: 'sn_maths_y2',
     score: 'maths_y2',
     topics: [
+      { id: 'exam', info: true, label: 'The algebra exam (9 December)', icon: 'target', desc: 'Everything on it, in the order to revise, with the new topics first',
+        notes: ['algebraExam'] },
+      { id: 'inequalities', label: 'Inequalities', icon: 'filter', desc: 'Solve, flip for negatives, number lines, ℕ / ℤ / ℝ, double inequalities',
+        notes: ['inequalities'], skills: ['ineq', 'ineqDouble', 'ineqSet'] },
+      { id: 'algfrac', label: 'Algebraic fractions', icon: 'grid', desc: 'Simplify, multiply and divide (KFC), add and subtract',
+        notes: ['algfrac'], skills: ['algSimp', 'algMulDiv', 'algAdd'] },
+      { id: 'subject', label: 'Changing the subject', icon: 'link', desc: 'Get one letter on its own',
+        notes: ['subject'], skills: ['subject'] },
       { id: 'basics', label: 'Back to basics', icon: 'rewind', desc: 'The 1st Year skills all 2nd Year algebra is built on. Start here if you feel rusty.',
         notes: ['basics'], skills: ['negatives', 'likeTerms', 'expand1', 'subst', 'linear', 'factorPair'] },
       { id: 'factorising', label: 'Factorising', icon: 'grid', desc: 'HCF, grouping, quadratic trinomials, difference of two squares',
@@ -28,6 +36,57 @@ window.SN_DATA = window.SN_DATA || {};
     ],
 
     notes: {
+      algebraExam: { label: 'The algebra exam', sections: [
+        { h: 'Wednesday 9 December: ALGEBRA', p: ['Everything from this year’s algebra can come up. Revise the <b>new topics first</b> (they were taught since the November exam), then the older ones.'] },
+        { h: 'New since November', kv: [['Inequalities', 'Solve like an equation; <b>flip the sign</b> if you multiply or divide by a negative. Number lines: dots for ℕ and ℤ, a heavy line for ℝ; filled dot = included, empty dot = not included. Double inequalities: do the same to all three parts.'],
+          ['Algebraic fractions', '<b>Simplify:</b> factorise top and bottom, then cancel. <b>× :</b> factorise, cancel, multiply. <b>÷ :</b> KFC (Keep, Flip, Change). <b>+ / −:</b> common denominator, then one fraction.'],
+          ['Changing the subject', 'Undo one step at a time. Whatever moves across the = becomes the opposite operation.'],
+          ['Equations with fractions', 'Multiply every term by the LCM of the bottoms, then solve.']] },
+        { h: 'Also on it (from earlier)', list: ['Factorising: HCF, grouping, trinomials (the a × c split), difference of two squares, factorise fully.', 'Quadratic equations: by factorising and by the −b formula (decimals and surds); forming a quadratic from its roots.',
+          'Simultaneous equations, including word problems.', 'Long division in algebra.'] },
+        { h: 'How to revise tonight', ol: ['Read the notes for Inequalities, Algebraic fractions and Changing the subject.', 'Do the <b>Skills</b> for each until they say Practising or better. Every one has “Show me how”.',
+          'Then mix in older skills you are less sure of.', 'Your teacher also suggested IXL topics W, X and Y (expressions, equations, inequalities).'],
+          tip: 'Common mistakes: forgetting to flip the sign when dividing by a negative; cancelling terms instead of factors (you can only cancel a whole bracket or factor); forgetting brackets around a top line when you multiply it out.' }
+      ] },
+      inequalities: { label: 'Inequalities', sections: [
+        { h: 'The symbols', kv: [['>', 'greater than'], ['≥', 'greater than or equal to'], ['<', 'less than'], ['≤', 'less than or equal to']] },
+        { h: 'Solving', p: ['Solve an inequality just like an equation, <b>but</b>: if you multiply or divide both sides by a <b>negative</b> number, the inequality <b>flips</b> (&gt; becomes &lt;, ≤ becomes ≥).'] },
+        { h: 'Number lines', kv: [['x ∈ ℕ', 'natural numbers 1, 2, 3, … : use dots'], ['x ∈ ℤ', 'integers …, −2, −1, 0, 1, 2, … : use dots'], ['x ∈ ℝ', 'real numbers: a full, heavy line'],
+          ['On the ℝ line', '<b>filled</b> dot if the number is included (≤, ≥); <b>empty</b> dot if it isn’t (&lt;, &gt;)']] },
+        { q: 'Find the range of values of ' + m('x') + ' for which ' + m('7x - 11') + ' ≤ ' + m('2x + 9') + ', ' + m('x') + ' ∈ ℕ.', steps: [{ h: 'x terms left, numbers right:', t: m('7x - 2x') + ' ≤ ' + m('9 + 11') },
+          { h: 'Simplify:', t: m('5x') + ' ≤ ' + m('20') }, { h: 'Divide by 5:', t: m('x') + ' ≤ ' + m('4') }, { h: 'Number line:', t: 'dots at 1, 2, 3 and 4.' }] },
+        { q: 'Solve ' + m('4(x - 2)') + ' &gt; ' + m('5(2x - 1) - 9') + ', ' + m('x') + ' ∈ ℝ.', steps: [{ h: 'Multiply out:', t: m('4x - 8') + ' &gt; ' + m('10x - 5 - 9') },
+          { h: 'x terms left, numbers right:', t: m('4x - 10x') + ' &gt; ' + m('-5 - 9 + 8') }, { h: 'Simplify:', t: m('-6x') + ' &gt; ' + m('-6') },
+          { h: 'Divide by −6, so flip the sign:', t: m('x') + ' &lt; ' + m('1') }, { h: 'Number line:', t: 'an empty dot at 1, heavy line going left.' }] },
+        { h: 'Double inequalities', p: ['For example ' + m('-4') + ' ≤ ' + m('3x + 2') + ' &lt; ' + m('11') + '. Get ' + m('x') + ' on its own <b>in the middle</b>: whatever you do to one part, do to <b>all three</b> parts.'] },
+        { q: 'Solve ' + m('-4') + ' ≤ ' + m('3x + 2') + ' &lt; ' + m('11') + ', ' + m('x') + ' ∈ ℝ.', steps: [{ h: 'Take 2 from all three parts:', t: m('-6') + ' ≤ ' + m('3x') + ' &lt; ' + m('9') },
+          { h: 'Divide all three by 3:', t: m('-2') + ' ≤ ' + m('x') + ' &lt; ' + m('3') }, { h: 'Number line:', t: 'filled dot at −2, empty dot at 3, heavy line between.' }],
+          tip: 'If a question says “list the values”, write the whole numbers that fit, e.g. ' + m('x') + ' ∈ ℤ: {−1, 0, 1, 2}.' }
+      ] },
+      algfrac: { label: 'Algebraic fractions', sections: [
+        { h: 'Simplifying: factorise, then cancel', p: ['You can only cancel a <b>factor</b> (a whole bracket or a number/letter multiplying everything), never a single term.'] },
+        { q: 'Simplify ' + m('frac(x^2 + x - 20, 4x^2 + 19x - 5)') + '.', steps: [{ h: 'Top:', t: m('x^2 + 5x - 4x - 20 = x(x + 5) - 4(x + 5) = (x - 4)(x + 5)') },
+          { h: 'Bottom:', t: m('4x^2 + 20x - x - 5 = 4x(x + 5) - 1(x + 5) = (4x - 1)(x + 5)') }, { h: 'Cancel (x + 5):', t: m('frac(x - 4, 4x - 1)') }] },
+        { h: 'Multiplying and dividing', kv: [['Multiplying', 'top × top, bottom × bottom. Factorise and cancel first to keep it small.'], ['Dividing: KFC', '<b>K</b>eep the first, <b>F</b>lip the second, <b>C</b>hange ÷ to ×. Then multiply.']] },
+        { q: 'Simplify ' + m('frac(4x - 2, 15 - 3x)') + ' ÷ ' + m('frac(2x - 1, 5 - x)') + '.', steps: [{ h: 'KFC:', t: m('frac(4x - 2, 15 - 3x) * frac(5 - x, 2x - 1)') },
+          { h: 'Factorise:', t: m('frac(2(2x - 1), 3(5 - x)) * frac(5 - x, 2x - 1)') }, { h: 'Cancel (2x − 1) and (5 − x):', t: m('frac(2, 3)') }],
+          tip: 'Multiplying it all out instead gives ' + m('frac(-4x^2 + 22x - 10, -6x^2 + 33x - 15)') + ', which is equal, but factorising first gets the simplest answer, 2/3.' },
+        { h: 'Adding and subtracting', p: ['Same rules as number fractions: find a common denominator, multiply each top by what its bottom was multiplied by, then collect into <b>one</b> fraction.'] },
+        { q: 'Express ' + m('frac(3x + 2, 8) - frac(x, 4) + frac(x + 1, 2)') + ' as a single fraction.', steps: [{ h: 'Common denominator 8:', t: m('frac(1(3x + 2) - 2x + 4(x + 1), 8)') },
+          { h: 'Multiply out and collect:', t: m('frac(3x + 2 - 2x + 4x + 4, 8) = frac(5x + 6, 8)') }] },
+        { q: 'Write ' + m('frac(4, 2x - 3) - frac(1, 3 - 2x)') + ' as a single fraction in its simplest form.', steps: [{ h: 'Common denominator:', t: m('(2x - 3)(3 - 2x)') + ': ' + m('frac(4(3 - 2x) - 1(2x - 3), (2x - 3)(3 - 2x))') },
+          { h: 'Multiply out:', t: m('frac(12 - 8x - 2x + 3, (2x - 3)(3 - 2x)) = frac(15 - 10x, (2x - 3)(3 - 2x))') },
+          { h: 'Simplest form:', t: m('15 - 10x = 5(3 - 2x)') + ', so cancel (3 − 2x): ' + m('frac(5, 2x - 3)') }],
+          tip: 'Quicker: 3 − 2x = −(2x − 3), so the sum is ' + m('frac(4, 2x - 3) + frac(1, 2x - 3) = frac(5, 2x - 3)') + '.' }
+      ] },
+      subject: { label: 'Changing the subject', sections: [
+        { h: 'The idea', p: ['Express one letter in terms of the others. When something moves across the equals sign it becomes the <b>opposite operation</b>: + ↔ −, × ↔ ÷.'] },
+        { q: 'Given ' + m('px - q = r') + ', express ' + m('x') + ' in terms of p, q and r.', steps: [{ h: 'Move −q across:', t: m('px = r + q') }, { h: 'Divide by p:', t: m('x = frac(r + q, p)') }] },
+        { q: 'Given ' + m('u^2 + 2as = v^2') + ', express ' + m('s') + ' in terms of v, u and a.', steps: [{ h: 'Move u² across:', t: m('2as = v^2 - u^2') }, { h: 'Divide by 2a:', t: m('s = frac(v^2 - u^2, 2a)') }] },
+        { q: 'Express ' + m('t') + ' in terms of p and q when ' + m('p = frac(q - t, 3t)') + '.', steps: [{ h: 'Multiply both sides by 3t:', t: m('3tp = q - t') }, { h: 'Get the t terms together:', t: m('3tp + t = q') },
+          { h: 'Take t out as a factor:', t: m('t(3p + 1) = q') }, { h: 'Divide:', t: m('t = frac(q, 3p + 1)') }],
+          tip: 'If the letter you want appears twice, get both on one side and take it out as a common factor.' }
+      ] },
       basics: { label: 'Back to basics', sections: [
         { h: 'If maths has slipped', p: ['Most of 2nd Year algebra is the same few 1st Year skills used again and again. If factorising or equations feel impossible, it’s nearly always one of these that has gone rusty. Get them solid and the rest gets much easier.',
           'Work down this page, then do the matching Skills. Use <b>Show me how</b> as often as you like: it walks you through the question you’re on.'] },
@@ -172,11 +231,24 @@ window.SN_DATA = window.SN_DATA || {};
       ] }
     },
 
-    skills: sk(['negatives', 'likeTerms', 'expand1', 'subst', 'linear', 'factorPair', 'expand', 'hcf', 'factHcf', 'group', 'quad1', 'quad2', 'dots', 'fully', 'solveFact', 'formula', 'formulaSurd', 'surd', 'fromRoots', 'simul', 'simulWord', 'longDiv', 'fracEq']),
+    skills: sk(['negatives', 'likeTerms', 'expand1', 'subst', 'linear', 'factorPair', 'expand', 'hcf', 'factHcf', 'group', 'quad1', 'quad2', 'dots', 'fully', 'solveFact', 'formula', 'formulaSurd', 'surd', 'fromRoots', 'simul', 'simulWord', 'longDiv', 'fracEq',
+      'ineq', 'ineqDouble', 'ineqSet', 'algSimp', 'algMulDiv', 'algAdd', 'subject']),
 
     /* Exam bank. Questions follow the class test (F2: factorising and quadratic equations, 80 marks)
        and the Junior Cycle paper style. Maths questions are generated fresh each time from the same pattern. */
     examq: [
+      /* New since November: inequalities, algebraic fractions, changing the subject. */
+      { id: 'mx-in-1', topic: 'inequalities', src: 'Exam style', type: 'gen', gen: 'ineq', marks: 5 },
+      { id: 'mx-in-2', topic: 'inequalities', src: 'Exam style', type: 'gen', gen: 'ineqDouble', marks: 5 },
+      { id: 'mx-in-3', topic: 'inequalities', src: 'Exam style', type: 'gen', gen: 'ineqSet', marks: 5 },
+      { id: 'mx-in-4', topic: 'inequalities', src: 'Exam style', type: 'gen', gen: 'ineq', marks: 5 },
+      { id: 'mx-af-1', topic: 'algfrac', src: 'Exam style', type: 'gen', gen: 'algSimp', marks: 5 },
+      { id: 'mx-af-2', topic: 'algfrac', src: 'Exam style', type: 'gen', gen: 'algMulDiv', marks: 5 },
+      { id: 'mx-af-3', topic: 'algfrac', src: 'Exam style', type: 'gen', gen: 'algAdd', marks: 5 },
+      { id: 'mx-af-4', topic: 'algfrac', src: 'Exam style', type: 'gen', gen: 'algAdd', marks: 5 },
+      { id: 'mx-su-1', topic: 'subject', src: 'Exam style', type: 'gen', gen: 'subject', marks: 5 },
+      { id: 'mx-su-2', topic: 'subject', src: 'Exam style', type: 'gen', gen: 'subject', marks: 5 },
+      { id: 'mx-su-3', topic: 'subject', src: 'Exam style', type: 'gen', gen: 'subject', marks: 5 },
       { id: 'm-b-1', topic: 'basics', src: 'Exam style', type: 'group', q: 'Back to basics.', parts: [
         { type: 'gen', gen: 'negatives', marks: 3 }, { type: 'gen', gen: 'likeTerms', marks: 3 }, { type: 'gen', gen: 'expand1', marks: 4 }] },
       { id: 'm-b-2', topic: 'basics', src: 'Exam style', type: 'group', q: 'Substitution and simple equations.', parts: [

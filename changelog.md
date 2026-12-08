@@ -1,5 +1,9 @@
 # StudyNet Changelog
 
+## v2026-12-08 (Maths: algebra exam 9 Dec)
+- From the 2nd year Maths team posts 19 Nov – 7 Dec: new topics Inequalities (solve with the flip for negatives, double inequalities, list solution sets in N / Z), Algebraic fractions (simplify, multiply and divide with KFC, add and subtract as a single fraction) and Changing the subject, each with notes from the class examples and skills with worked steps. 'The algebra exam (9 December)' topic lists everything to revise.
+- maths.js: MX.check kinds ineq, set, rational (equal at random values; 'simplest' and 'single' forms; a typed a/b with one slash is read like a fraction bar) and subject; per-question keypads (ineq, set, frac). Self-test: 30 skills x 300 seeds, 0 failures. 11 new exam-bank gen items. Cache v68, assets ?v=58.
+
 ## v2026-11-12-v5 (user-controlled app updates)
 - Service worker checks for updates when StudyNet opens, returns to the foreground, reconnects, and hourly while open. A small in-app notice lets the user update and reload now or dismiss it for later.
 - New service workers wait for the user's Update action before taking control. Shared update handling is loaded on every app page. Cache v61, assets ?v=51.
