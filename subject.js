@@ -415,7 +415,7 @@
   }
 
   /* ── Notes ─────────────────────────────────────────────────── */
-  function renderNotes(k) {
+  function notesHtml(k) {
     var h = '';
     Y.notes[k].sections.forEach(function (s) {
       h += '<section class="note">';
@@ -430,6 +430,10 @@
       if (s.tip) h += '<p class="tip">' + s.tip + '</p>';
       h += '</section>';
     });
+    return h;
+  }
+  function renderNotes(k) {
+    var h = notesHtml(k);
     var body = $('notes-body');
     body.innerHTML = h;
     mountWidgets(body);
@@ -860,7 +864,7 @@
     open: openView, home: function () { go(null, null); },
     goTopic: function (id, m) { go(topicById(id), m || null); },
     updateScore: function () { updateScore(); },
-    mountWidgets: mountWidgets, stepsHtml: stepsHtml
+    mountWidgets: mountWidgets, stepsHtml: stepsHtml, notesHtml: function (k) { return Y.notes[k] ? notesHtml(k) : ''; }
   };
   function buildVocab() {
     vocab = {};

@@ -1,5 +1,11 @@
 # StudyNet Changelog
 
+## v2026-12-08-v3 (Maths: word problems; hidden Non-stop algebra course)
+- New skill `wordProb` (7 original story types: fixed charge + rate, number puzzles, consecutive numbers, perimeter, "at most" inequalities, area quadratics, ages), new Word problems topic and notes, 4 exam-bank items. Self-test: 31 skills x 300 seeds, 0 failures.
+- `nonstop.js`: hidden "Non-stop algebra" topic, unlocked by "^^" in the profile name. Lesson (notes) per part, then an endless adaptive stream: the current skill until 3 in a row, earlier skills mixed back in (weakest most), wrong or helped answers come straight back. Mixed exam mode and single-skill focus.
+- shared.js: `SN.SECRETS` (business, algebra); `SN.secretUnlocked(p, id)`; `playUnlock` supports the algebra unlock (maths symbols burst from a pi box). subject.js exposes `api.notesHtml`.
+- Cache v70, assets ?v=60.
+
 ## v2026-12-08-v2 (Geography: textbook-style diagrams)
 - Redrew all eight Geography notes diagrams as textbook-style cross-sections and block diagrams (rock gradients, translucent ice, blue water, leader-line labels): plate boundaries, volcano at a subduction zone, volcano parts, earthquake block, fold mountains, cirque during/after glaciation, esker, relief rain. Original artwork. Replaces the v6–v8 diagrams.
 - Includes the sidebar projects text and the quiz emphasis-tag fix.

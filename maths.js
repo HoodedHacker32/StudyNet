@@ -1024,6 +1024,92 @@
           { h: 'Check:', t: MX.m(paren(p) + ' * ' + paren(q) + ' = ' + num(P)) + ' and ' + MX.m(num(p) + ' + ' + paren(q) + ' = ' + num(Sm)) + '.' },
           { h: 'Answer:', t: MX.m(num(p) + ', ' + num(q)) }], cp: [] };
     }),
+    /* ── Word problems: turn a story into an equation (or inequality), solve it, answer the question ── */
+    S('wordProb', 'Word problems', 'Let x be the unknown, write the equation from the words, solve, answer in a sentence', function (r) {
+      var t = ri(r, 0, 6), x, txt, letX, steps, ans, unit = '', hint;
+      var E = function (s) { return MX.m(s); };
+      if (t === 0) { // fixed charge plus a rate
+        var F = ri(r, 3, 6), p = ri(r, 2, 4); x = ri(r, 3, 15); var T = F + p * x;
+        txt = 'A taxi charges a fixed fee of €' + F + ' plus €' + p + ' for every kilometre. A trip cost €' + T + '. How many kilometres long was the trip?';
+        letX = 'x = the number of kilometres'; unit = ' km';
+        steps = [{ h: 'Write the equation:', t: 'fixed fee + ' + p + ' for each km = total, so ' + E(F + ' + ' + p + 'x = ' + T) },
+          { h: 'Move the ' + F + ' across', t: '(change side, change sign): ' + E(p + 'x = ' + T + ' - ' + F) + ', so ' + E(p + 'x = ' + (T - F)) },
+          { h: 'Divide both sides by ' + p + ':', t: E('x = ' + x) },
+          { h: 'Check:', t: '€' + F + ' + €' + p + ' × ' + x + ' = €' + T + '. ✓' }];
+        ans = 'The trip was ' + x + ' km long.'; hint = 'Total cost = fixed fee + (cost per km × number of km).';
+      } else if (t === 1) { // number puzzle
+        var a = ri(r, 2, 4), c = a + 1 + ri(r, 0, 2), b, d; x = ri(r, 3, 12);
+        b = ri(r, 1, Math.max(1, (c - a) * x - 1)); d = (c - a) * x - b;
+        txt = 'When ' + b + ' is added to ' + a + ' times a number, the answer is the same as when ' + d + ' is taken away from ' + c + ' times the number. Find the number.';
+        letX = 'x = the number';
+        steps = [{ h: 'Turn the words into algebra:', t: '“' + b + ' added to ' + a + ' times a number” is ' + E(a + 'x + ' + b) + '; “' + d + ' taken away from ' + c + ' times the number” is ' + E(c + 'x - ' + d) + '. “The same as” means =.' },
+          { h: 'The equation:', t: E(a + 'x + ' + b + ' = ' + c + 'x - ' + d) },
+          { h: 'x terms left, numbers right', t: '(change side, change sign): ' + E(a + 'x - ' + c + 'x = -' + d + ' - ' + b) },
+          { h: 'Simplify:', t: E((a - c) + 'x = ' + (-(d + b))) },
+          { h: 'Divide both sides by ' + (a - c) + ':', t: E('x = ' + x) },
+          { h: 'Check:', t: a + ' × ' + x + ' + ' + b + ' = ' + (a * x + b) + ' and ' + c + ' × ' + x + ' − ' + d + ' = ' + (c * x - d) + '. ✓' }];
+        ans = 'The number is ' + x + '.'; hint = '“Added to” means +, “taken away from” means the second thing minus the first, “times” means ×, and “is the same as” means =.';
+      } else if (t === 2) { // consecutive numbers
+        var k = pick(r, [3, 3, 4]); x = ri(r, 5, 40); var add = k === 3 ? 3 : 6, Sm = k * x + add;
+        var terms = ['x', 'x + 1', 'x + 2', 'x + 3'].slice(0, k);
+        txt = 'The sum of ' + (k === 3 ? 'three' : 'four') + ' consecutive whole numbers is ' + Sm + '. Find the smallest of the numbers.';
+        letX = 'x = the smallest number, so the others are ' + terms.slice(1).join(' and ');
+        steps = [{ h: '“Consecutive” means one after another,', t: 'so the numbers are ' + terms.map(E).join(', ') + '.' },
+          { h: 'They add to ' + Sm + ':', t: E(terms.join(' + ') + ' = ' + Sm) },
+          { h: 'Collect like terms:', t: E(k + 'x + ' + add + ' = ' + Sm) },
+          { h: 'Move the ' + add + ' across:', t: E(k + 'x = ' + (Sm - add)) },
+          { h: 'Divide both sides by ' + k + ':', t: E('x = ' + x) },
+          { h: 'Check:', t: terms.map(function (s, i) { return x + i; }).join(' + ') + ' = ' + Sm + '. ✓' }];
+        ans = 'The smallest number is ' + x + '.'; hint = 'Call the smallest number x. The next one is x + 1, then x + 2 …';
+      } else if (t === 3) { // perimeter
+        var kk = ri(r, 2, 9); x = ri(r, 3, 15); var P = 4 * x + 2 * kk;
+        txt = 'The length of a rectangle is ' + kk + ' cm more than its width. Its perimeter is ' + P + ' cm. Find the width of the rectangle.';
+        letX = 'x = the width (cm), so the length is x + ' + kk; unit = ' cm';
+        steps = [{ h: 'Perimeter = all four sides added:', t: 'width + width + length + length, so ' + E('2x + 2(x + ' + kk + ') = ' + P) },
+          { h: 'Multiply out the bracket:', t: E('2x + 2x + ' + 2 * kk + ' = ' + P) },
+          { h: 'Collect like terms:', t: E('4x + ' + 2 * kk + ' = ' + P) },
+          { h: 'Move the ' + 2 * kk + ' across:', t: E('4x = ' + (P - 2 * kk)) },
+          { h: 'Divide both sides by 4:', t: E('x = ' + x) },
+          { h: 'Check:', t: 'width ' + x + ', length ' + (x + kk) + ': ' + x + ' + ' + x + ' + ' + (x + kk) + ' + ' + (x + kk) + ' = ' + P + '. ✓' }];
+        ans = 'The width is ' + x + ' cm (and the length is ' + (x + kk) + ' cm).'; hint = 'Width = x, length = x + ' + kk + '. The perimeter is the distance all the way round: two widths and two lengths.';
+      } else if (t === 4) { // inequality: at most
+        var F2 = ri(r, 5, 15), p2 = ri(r, 2, 5); x = ri(r, 4, 12); var B = F2 + p2 * x + ri(r, 1, p2 - 1);
+        txt = 'A phone plan costs €' + F2 + ' a month plus €' + p2 + ' for each GB of data used. A student can spend <b>at most</b> €' + B + ' a month. Write an inequality and use it to find the greatest whole number of GB the student can use.';
+        letX = 'x = the number of GB'; unit = ' GB';
+        steps = [{ h: '“At most” means ≤', t: '(it can be equal to, or less than, ' + B + '): ' + E(F2 + ' + ' + p2 + 'x') + ' ≤ ' + E(String(B)) },
+          { h: 'Move the ' + F2 + ' across:', t: E(p2 + 'x') + ' ≤ ' + E(String(B - F2)) },
+          { h: 'Divide both sides by ' + p2 + '', t: '(positive, so the sign stays the same): ' + E('x') + ' ≤ ' + E(fracStr(B - F2, p2)) + ' = ' + round((B - F2) / p2, 2) },
+          { h: 'Whole numbers only:', t: 'the biggest whole number that is ≤ ' + round((B - F2) / p2, 2) + ' is ' + x + '.' },
+          { h: 'Check:', t: '€' + F2 + ' + €' + p2 + ' × ' + x + ' = €' + (F2 + p2 * x) + ' (within €' + B + '), but ' + (x + 1) + ' GB would cost €' + (F2 + p2 * (x + 1)) + ' (too much). ✓' }];
+        ans = 'The most the student can use is ' + x + ' GB.'; hint = '“At most” means ≤ and “at least” means ≥. Solve it like an equation, then take the biggest whole number that fits.';
+      } else if (t === 5) { // quadratic: area
+        var w = ri(r, 2, 12), k5 = ri(r, 1, 7), A = w * (w + k5); x = w;
+        txt = 'A rectangular garden is ' + k5 + ' m longer than it is wide. Its area is ' + A + ' m². Find the width of the garden.';
+        letX = 'x = the width (m), so the length is x + ' + k5; unit = ' m';
+        steps = [{ h: 'Area = length × width:', t: E('x(x + ' + k5 + ') = ' + A) },
+          { h: 'Multiply out:', t: E('x^2 + ' + k5 + 'x = ' + A) },
+          { h: 'Make it = 0', t: '(a quadratic): ' + E('x^2 + ' + k5 + 'x - ' + A + ' = 0') },
+          { h: 'Factorise:', t: 'two numbers that multiply to ' + num(-A) + ' and add to ' + k5 + ' are ' + (w + k5) + ' and ' + num(-w) + ', so ' + E('(x + ' + (w + k5) + ')(x - ' + w + ') = 0') },
+          { h: 'Solve:', t: E('x = -' + (w + k5)) + ' or ' + E('x = ' + w) },
+          { h: 'Reject the negative answer:', t: 'a width can’t be negative, so ' + E('x = ' + w) + '. Check: ' + w + ' × ' + (w + k5) + ' = ' + A + '. ✓' }];
+        ans = 'The width is ' + w + ' m (the length is ' + (w + k5) + ' m).'; hint = 'Area = length × width gives a quadratic. Make it = 0, factorise, and throw away the negative answer.';
+      } else { // ages
+        var m6 = ri(r, 3, 5), n6 = ri(r, 2, 10); x = ri(r, 3, 12); var S6 = (m6 + 1) * x + 2 * n6;
+        txt = 'A parent is ' + m6 + ' times as old as their child. In ' + n6 + ' years’ time, their ages will add up to ' + S6 + '. How old is the child now?';
+        letX = 'x = the child’s age now, so the parent is ' + m6 + 'x';
+        steps = [{ h: 'In ' + n6 + ' years,', t: 'the child will be ' + E('x + ' + n6) + ' and the parent ' + E(m6 + 'x + ' + n6) + '.' },
+          { h: 'They add to ' + S6 + ':', t: E('x + ' + n6 + ' + ' + m6 + 'x + ' + n6 + ' = ' + S6) },
+          { h: 'Collect like terms:', t: E((m6 + 1) + 'x + ' + 2 * n6 + ' = ' + S6) },
+          { h: 'Move the ' + 2 * n6 + ' across:', t: E((m6 + 1) + 'x = ' + (S6 - 2 * n6)) },
+          { h: 'Divide both sides by ' + (m6 + 1) + ':', t: E('x = ' + x) },
+          { h: 'Check:', t: 'now ' + x + ' and ' + m6 * x + '; in ' + n6 + ' years ' + (x + n6) + ' + ' + (m6 * x + n6) + ' = ' + S6 + '. ✓' }];
+        ans = 'The child is ' + x + ' now.'; hint = 'Let the child’s age be x. Add ' + n6 + ' to <b>both</b> ages for “in ' + n6 + ' years”.';
+      }
+      steps.unshift({ h: 'Let:', t: letX + '.' });
+      steps.push({ h: 'Answer the question in a sentence:', t: ans });
+      return { q: txt, spec: { kind: 'values', vals: [x] }, show: MX.m(String(x)) + unit + ' (' + ans + ')', placeholder: 'Type the answer, e.g. ' + (t === 4 ? '7' : 'x = 7'),
+        hint: hint + ' Start with “Let x = …”.', steps: steps, cp: [] };
+    }),
     /* ── Inequalities (class notes 23–26 Nov) ── */
     S('ineq', 'Solve inequalities', 'Like equations, but dividing by a negative flips the sign', function (r) {
       var ops = ['<', '<=', '>', '>='], op = pick(r, ops), k, a, c, b, d, bracket = r() < 0.35, v = 'x', A, Bk, text, steps = [];

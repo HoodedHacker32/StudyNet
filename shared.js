@@ -169,8 +169,11 @@
     return p;
   };
   SN.saveProfile = function (p) {
-    var was = SN.secretUnlocked(SN.getProfile()), ok = SN.writeJSON('sn_profile', p);
-    if (ok && !was && SN.secretUnlocked(p)) { try { sessionStorage.setItem('sn_unlock', 'business'); } catch (e) {} }
+    var old = SN.getProfile(), ok = SN.writeJSON('sn_profile', p);
+    // the first time a cheat code goes into the name, play its unlock animation after the reload
+    if (ok) Object.keys(SN.SECRETS).forEach(function (id) {
+      if (!SN.secretUnlocked(old, id) && SN.secretUnlocked(p, id)) { try { sessionStorage.setItem('sn_unlock', id); } catch (e) {} }
+    });
     return ok;
   };
 
@@ -203,9 +206,11 @@
     return '<span class="logo' + (size ? ' ' + size : '') + '" data-sc="' + s.id + '" aria-hidden="true">' + inner + '</span>';
   };
   SN.subject = function (id) { return SN.SUBJECTS.filter(function (s) { return s.id === id; })[0]; };
-  /* Cheat code: "$$" (or "€€") anywhere in the student's name unlocks the secret Business subject. */
-  SN.CHEAT = /\$\$|€€/;
-  SN.secretUnlocked = function (p) { p = p || SN.getProfile(); return SN.CHEAT.test(p.name || ''); };
+  /* Cheat codes anywhere in the student's name: "$$" (or "€€") unlocks the secret Business subject;
+     "^^" unlocks Non-stop algebra, a hidden Maths course. */
+  SN.SECRETS = { business: /\$\$|€€/, algebra: /\^\^/ };
+  SN.CHEAT = SN.SECRETS.business;
+  SN.secretUnlocked = function (p, id) { p = p || SN.getProfile(); return SN.SECRETS[id || 'business'].test(p.name || ''); };
   // Years of a subject this student can open (2nd Year mode includes 1st Year).
   SN.yearsFor = function (s, p) {
     p = p || SN.getProfile();
@@ -390,25 +395,28 @@
     updateThemeIcons();
     if (deferredInstall) showInstall(true);
     var unlock = null; try { unlock = sessionStorage.getItem('sn_unlock'); sessionStorage.removeItem('sn_unlock'); } catch (e) {}
-    if (unlock && SN.secretUnlocked()) setTimeout(function () { SN.playUnlock(unlock); }, 250);
+    if (unlock && SN.SECRETS[unlock] && SN.secretUnlocked(null, unlock)) setTimeout(function () { SN.playUnlock(unlock); }, 250);
   };
 
   /* ── Secret subject unlocked ─────────────────────────────────
      A briefcase drops in, its lid flips open with a burst of light and coins, then Business is yours. */
+  var UNLOCKS = { algebra: { id: 'maths', name: 'Non-stop algebra', glyph: 'pi', href: 'maths.html#t=nonstop&m=nonstop', box: 'ul-box',
+    sym: ['x', 'y', 'x²', '=', '+', '√', '≤', '÷', 'a', '−', '×', 'π', '(', ')'],
+    lead: 'Cheat code accepted. A hidden Maths course is now yours: every algebra skill from the basics to word problems, taught in order, one question after another, until it sticks.' } };
   SN.playUnlock = function (id) {
-    var s = SN.subject(id); if (!s) return;
+    var s = UNLOCKS[id] || SN.subject(id); if (!s) return;
     var coins = '';
     for (var i = 0; i < 14; i++) {
       var a = (i / 14) * 360 + (i % 2 ? 9 : -9), d = 120 + (i * 37) % 70;
-      coins += '<span class="ul-coin" style="--a:' + a + 'deg;--d:' + d + 'px;--t:' + (0.04 * (i % 5)) + 's"></span>';
+      coins += '<span class="ul-coin' + (s.sym ? ' ul-sym' : '') + '" style="--a:' + a + 'deg;--d:' + d + 'px;--t:' + (0.04 * (i % 5)) + 's">' + (s.sym ? s.sym[i % s.sym.length] : '') + '</span>';
     }
     var el = document.createElement('div');
     el.className = 'overlay unlock-ov';
-    el.innerHTML = '<div class="dialog unlock" role="dialog" aria-modal="true" aria-labelledby="ul-t" aria-describedby="ul-d" data-sc="' + s.id + '">' +
+    el.innerHTML = '<div class="dialog unlock" role="dialog" aria-modal="true" aria-labelledby="ul-t" aria-describedby="ul-d" data-sc="' + s.id + '"' + (s.box ? ' data-box' : '') + '>' +
       '<div class="ul-stage" aria-hidden="true"><span class="ul-rays"></span>' + coins +
         '<span class="ul-case"><span class="ul-lid"></span><span class="ul-body">' + SN.ic(s.glyph) + '</span></span></div>' +
       '<h2 id="ul-t">' + esc(s.name) + ' unlocked</h2>' +
-      '<p class="lead" id="ul-d">Cheat code accepted. A secret subject is now in your subjects, with notes, quizzes and practice exams for the November assessment.</p>' +
+      '<p class="lead" id="ul-d">' + (s.lead || 'Cheat code accepted. A secret subject is now in your subjects, with notes, quizzes and practice exams for the November assessment.') + '</p>' +
       '<div class="dialog-actions"><button type="button" class="btn" data-ul="later">Not now</button>' +
       '<a class="btn primary" href="' + s.href + '">Open ' + esc(s.name) + ' ' + SN.ic('arrow-right') + '</a></div></div>';
     document.body.appendChild(el);

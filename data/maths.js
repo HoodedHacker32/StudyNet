@@ -32,7 +32,9 @@ window.SN_DATA = window.SN_DATA || {};
       { id: 'longdiv', label: 'Long division in algebra', icon: 'filter', desc: 'Dividing a cubic by a linear factor',
         notes: ['longDiv'], skills: ['longDiv'] },
       { id: 'fractions', label: 'Equations with fractions', icon: 'hash', desc: 'Clear the fractions with the LCM, then solve',
-        notes: ['fracEq'], skills: ['fracEq'] }
+        notes: ['fracEq'], skills: ['fracEq'] },
+      { id: 'word', label: 'Word problems', icon: 'quill', desc: 'Turn the words into an equation or inequality, solve it, answer the question',
+        notes: ['wordProblems'], skills: ['wordProb', 'simulWord'] }
     ],
 
     notes: {
@@ -47,6 +49,26 @@ window.SN_DATA = window.SN_DATA || {};
         { h: 'How to revise tonight', ol: ['Read the notes for Inequalities, Algebraic fractions and Changing the subject.', 'Do the <b>Skills</b> for each until they say Practising or better. Every one has “Show me how”.',
           'Then mix in older skills you are less sure of.', 'Your teacher also suggested IXL topics W, X and Y (expressions, equations, inequalities).'],
           tip: 'Common mistakes: forgetting to flip the sign when dividing by a negative; cancelling terms instead of factors (you can only cancel a whole bracket or factor); forgetting brackets around a top line when you multiply it out.' }
+      ] },
+      wordProblems: { label: 'Word problems', sections: [
+        { h: 'Five steps, every time', ol: ['<b>Read it twice.</b> Underline the numbers and circle what the question asks for.', '<b>Let x = …</b> the thing you are asked to find (write it down: it earns marks). Write anything else in terms of x, e.g. “the length is x + 3”.',
+          '<b>Write the equation</b> by turning the sentence into algebra (table below).', '<b>Solve it</b> the usual way.', '<b>Answer the question</b> in a sentence, with units. Check it against the story; throw out answers that make no sense (a negative length or age).'] },
+        { h: 'Words into algebra', kv: [['sum, more than, added to, increased by', '+'], ['difference, less than, fewer, taken away from, decreased by', '−  (careful: “5 less than x” is x − 5)'],
+          ['times, product, of, twice (× 2), double', '×'], ['shared, split equally, per, half (÷ 2)', '÷'], ['is, equals, gives, the same as, costs', '='],
+          ['at most, no more than, maximum', '≤'], ['at least, no less than, minimum', '≥'], ['consecutive numbers', 'x, x + 1, x + 2, …'], ['consecutive even (or odd) numbers', 'x, x + 2, x + 4, …']] },
+        { h: 'Useful facts', list: ['Perimeter = add all the sides (a rectangle: 2 × length + 2 × width).', 'Area of a rectangle = length × width (this often gives a <b>quadratic</b>: make it = 0 and factorise).',
+          'Total cost = fixed charge + (rate × number of units).', 'Ages: “in 5 years” adds 5 to <b>everyone’s</b> age; “5 years ago” takes 5 from everyone’s.', 'Two unknowns and two facts? Use simultaneous equations (see that topic).'] },
+        { q: 'A gym charges a joining fee of €20 plus €15 a month. After how many months will a member have paid €155 in total?',
+          steps: [{ h: 'Let:', t: m('x') + ' = the number of months.' }, { h: 'Equation:', t: 'joining fee + 15 for each month = total: ' + m('20 + 15x = 155') },
+            { h: 'Move the 20 across:', t: m('15x = 135') }, { h: 'Divide by 15:', t: m('x = 9') }, { h: 'Answer:', t: 'After 9 months. (Check: 20 + 15 × 9 = 155 ✓)' }] },
+        { q: 'A rectangle is 4 cm longer than it is wide, and its area is 60 cm². Find its width.',
+          steps: [{ h: 'Let:', t: m('x') + ' = the width, so the length is ' + m('x + 4') + '.' }, { h: 'Area = length × width:', t: m('x(x + 4) = 60') },
+            { h: 'Multiply out and make it = 0:', t: m('x^2 + 4x - 60 = 0') }, { h: 'Factorise', t: '(multiply to −60, add to 4: 10 and −6): ' + m('(x + 10)(x - 6) = 0') },
+            { h: 'Solve:', t: m('x = -10') + ' or ' + m('x = 6') }, { h: 'Reject the negative:', t: 'a width can’t be −10, so the width is <b>6 cm</b> (length 10 cm). Check: 6 × 10 = 60 ✓' }] },
+        { q: 'A school trip costs €8 per student plus €60 for the bus. The budget is at most €300. What is the greatest number of students who can go?',
+          steps: [{ h: 'Let:', t: m('x') + ' = the number of students.' }, { h: '“At most” means ≤:', t: m('8x + 60') + ' ≤ ' + m('300') }, { h: 'Move the 60 across:', t: m('8x') + ' ≤ ' + m('240') },
+            { h: 'Divide by 8:', t: m('x') + ' ≤ ' + m('30') }, { h: 'Answer:', t: 'at most 30 students.' }],
+          tip: 'Exam tip: even if you can’t finish, write “Let x = …” and the equation. Those steps get marks on their own.' }
       ] },
       inequalities: { label: 'Inequalities', sections: [
         { h: 'The symbols', kv: [['>', 'greater than'], ['≥', 'greater than or equal to'], ['<', 'less than'], ['≤', 'less than or equal to']] },
@@ -231,7 +253,7 @@ window.SN_DATA = window.SN_DATA || {};
       ] }
     },
 
-    skills: sk(['negatives', 'likeTerms', 'expand1', 'subst', 'linear', 'factorPair', 'expand', 'hcf', 'factHcf', 'group', 'quad1', 'quad2', 'dots', 'fully', 'solveFact', 'formula', 'formulaSurd', 'surd', 'fromRoots', 'simul', 'simulWord', 'longDiv', 'fracEq',
+    skills: sk(['negatives', 'likeTerms', 'expand1', 'subst', 'linear', 'factorPair', 'expand', 'hcf', 'factHcf', 'group', 'quad1', 'quad2', 'dots', 'fully', 'solveFact', 'formula', 'formulaSurd', 'surd', 'fromRoots', 'simul', 'simulWord', 'longDiv', 'fracEq', 'wordProb',
       'ineq', 'ineqDouble', 'ineqSet', 'algSimp', 'algMulDiv', 'algAdd', 'subject']),
 
     /* Exam bank. Questions follow the class test (F2: factorising and quadratic equations, 80 marks)
@@ -246,6 +268,10 @@ window.SN_DATA = window.SN_DATA || {};
       { id: 'mx-af-2', topic: 'algfrac', src: 'Exam style', type: 'gen', gen: 'algMulDiv', marks: 5 },
       { id: 'mx-af-3', topic: 'algfrac', src: 'Exam style', type: 'gen', gen: 'algAdd', marks: 5 },
       { id: 'mx-af-4', topic: 'algfrac', src: 'Exam style', type: 'gen', gen: 'algAdd', marks: 5 },
+      { id: 'mx-wp-1', topic: 'word', src: 'Exam style', type: 'gen', gen: 'wordProb', marks: 10 },
+      { id: 'mx-wp-2', topic: 'word', src: 'Exam style', type: 'gen', gen: 'wordProb', marks: 10 },
+      { id: 'mx-wp-3', topic: 'word', src: 'Exam style', type: 'gen', gen: 'wordProb', marks: 10 },
+      { id: 'mx-wp-4', topic: 'word', src: 'Exam style', type: 'gen', gen: 'simulWord', marks: 10 },
       { id: 'mx-su-1', topic: 'subject', src: 'Exam style', type: 'gen', gen: 'subject', marks: 5 },
       { id: 'mx-su-2', topic: 'subject', src: 'Exam style', type: 'gen', gen: 'subject', marks: 5 },
       { id: 'mx-su-3', topic: 'subject', src: 'Exam style', type: 'gen', gen: 'subject', marks: 5 },
