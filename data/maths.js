@@ -188,10 +188,14 @@ window.SN_DATA = window.SN_DATA || {};
       simultaneous: { label: 'Simultaneous equations', sections: [
         { h: 'Two equations, two unknowns', p: ['Simultaneous equations are solved together: find the x and y that make both true.'],
           ol: ['Line up the x’s, y’s, = signs and numbers.', 'Multiply one or both equations so the x (or y) terms are the same number.', 'Change the signs of one equation if needed, so one letter cancels.', 'Add, and solve for the letter that is left.', 'Substitute back into one of the original equations to find the other letter.'] },
-        { q: 'Solve ' + m('2x - y = 4') + ' and ' + m('5x - 3y = 1') + '.', steps: [{ h: 'Multiply', t: 'the first by 3: ' + m('6x - 3y = 12') + '.' },
-          { h: 'Subtract', t: 'the second: ' + m('x = 11') + '.' }, { h: 'Substitute:', t: m('2(11) - y = 4') + ', so ' + m('y = 18') + '.' }] },
-        { q: 'Solve ' + m('2x + 3y = -2') + ' and ' + m('3x + 7y = -6') + '.', steps: [{ h: 'Make the x terms match:', t: m('6x + 9y = -6') + ' (×3) and ' + m('6x + 14y = -12') + ' (×2).' },
-          { h: 'Subtract:', t: m('-5y = 6') + ', so ' + m('y = -frac(6, 5)') + '.' }, { h: 'Substitute:', t: m('2x + 3(-frac(6, 5)) = -2') + ', so ' + m('x = frac(4, 5)') + '.' }],
+        { q: 'Solve ' + m('2x - y = 4') + ' and ' + m('5x - 3y = 1') + '.', steps: [{ h: 'Line up, and write the multipliers:', t: m('2x - y = 4') + ' (×5)<br>' + m('5x - 3y = 1') + ' (×2)' },
+          { h: 'Multiply, and change the signs of the second line:', t: m('10x - 5y = 20') + '<br>' + m('-10x + 6y = -2') }, { h: 'Add (the x’s cancel):', t: m('y = 18') },
+          { h: 'Put y = 18 back into the first equation:', t: m('2x - y = 4') + '<br>' + m('2x - 18 = 4') + '<br>' + m('2x = 4 + 18') + '<br>' + m('2x = 22') + '<br>' + m('x = 11') },
+          { h: 'Ans:', t: m('x = 11') + ' and ' + m('y = 18') }] },
+        { q: 'Solve ' + m('2x + 3y = -2') + ' and ' + m('3x + 7y = -6') + '.', steps: [{ h: 'Line up, and write the multipliers:', t: m('2x + 3y = -2') + ' (×3)<br>' + m('3x + 7y = -6') + ' (×2)' },
+          { h: 'Multiply, and change the signs of the second line:', t: m('6x + 9y = -6') + '<br>' + m('-6x - 14y = 12') }, { h: 'Add:', t: m('-5y = 6') + ', so ' + m('y = frac(6, -5)') + ' = ' + m('-frac(6, 5)') },
+          { h: 'Put y back into the first equation:', t: m('2x + 3(-frac(6, 5)) = -2') + '<br>' + m('2x - frac(18, 5) = -2') + '<br>' + m('2x = -2 + frac(18, 5)') + '<br>' + m('2x = frac(8, 5)') + '<br>' + m('x = frac(4, 5)') },
+          { h: 'Ans:', t: m('x = frac(4, 5)') + ' and ' + m('y = -frac(6, 5)') }],
           tip: 'Answers can be fractions. Check them in the other equation.' },
         { h: 'Problems in context', p: ['Let x and y stand for the two unknown amounts. One equation usually counts things (units, tickets, heads); the other counts their cost or total.',
           'Example: electricity at 14c a unit by day and 7c by night, 1,100 units costing €129.50. Then ' + m('x + y = 1100') + ' and ' + m('14x + 7y = 12950') + ' (in cent).'] }

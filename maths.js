@@ -696,13 +696,15 @@
   function wordSteps(t, x, y, e1, e2, pq) {
     var S = x + y, out = [{ h: 'Equation 1 (the total):', t: MX.m(e1) }, { h: 'Equation 2:', t: MX.m(e2) }];
     if (t === 3) {
-      out.push({ h: 'Add the two equations:', t: 'the +y and −y cancel: ' + MX.m('2x = ' + S + ' + ' + (x - y)) + ' = ' + 2 * x + ', so ' + MX.m('x = ' + x) + '.' });
+      out.push({ h: 'Line them up and add', t: '(the +y and −y already cancel):<br>' + MX.m('x + y = ' + S) + '<br>' + MX.m('x - y = ' + (x - y)) + '<br>' + MX.m('2x = ' + 2 * x) + '<br>' + MX.m('x = ' + x) });
     } else {
       var P = pq[0], Q = pq[1], T = P * x + Q * y;
-      out.push({ h: 'Make the y terms the same:', t: 'multiply equation 1 by ' + Q + ': ' + MX.m(Q + 'x + ' + Q + 'y = ' + Q * S) + '.' });
-      out.push({ h: 'Subtract to get rid of y:', t: 'take this from equation 2: ' + MX.m((P - Q) + 'x = ' + T + ' - ' + Q * S) + ' = ' + (T - Q * S) + ', so ' + MX.m('x = ' + x) + '.' });
+      out.push({ h: 'Line them up and multiply', t: 'the first line by ' + Q + ' so the y’s are the same:<br>' + MX.m('x + y = ' + S) + ' (×' + Q + ')<br>' + MX.m(P + 'x + ' + Q + 'y = ' + T) + ' (leave it)' });
+      out.push({ h: 'Multiply, and change the signs of the first line', t: 'so the y’s will cancel:<br>' + MX.m('-' + Q + 'x - ' + Q + 'y = -' + Q * S) + '<br>' + MX.m(P + 'x + ' + Q + 'y = ' + T) });
+      out.push({ h: 'Add the two lines:', t: MX.m((P - Q) + 'x = ' + (T - Q * S)) + (P - Q !== 1 ? '<br>' + MX.m('x = frac(' + (T - Q * S) + ', ' + (P - Q) + ')') : '') + '<br>' + MX.m('x = ' + x) });
     }
-    out.push({ h: 'Find y:', t: 'put x into equation 1: ' + MX.m(x + ' + y = ' + S) + ', so ' + MX.m('y = ' + S + ' - ' + x + ' = ' + y) + '.' });
+    out.push({ h: 'Put x = ' + x + ' back into equation 1:', t: MX.m(x + ' + y = ' + S) + '<br>' + MX.m('y = ' + S + ' - ' + x) + '<br>' + MX.m('y = ' + y) });
+    out.push({ h: 'Ans:', t: MX.m('x = ' + x) + ' and ' + MX.m('y = ' + y) });
     return out;
   }
   function vpick(r) { return pick(r, ['x', 'x', 'x', 'y', 'a', 'p', 'k']); }
@@ -890,16 +892,23 @@
       do { x = nz(r, -6, 8); y = nz(r, -6, 8); a1 = nz(r, -5, 6); b1 = nz(r, -5, 6); a2 = nz(r, -5, 6); b2 = nz(r, -5, 6); } while (a1 * b2 - a2 * b1 === 0 || Math.abs(a1) === Math.abs(a2));
       var c1 = a1 * x + b1 * y, c2 = a2 * x + b2 * y;
       var e1 = ps([[a1, 'x'], [b1, 'y']]) + ' = ' + c1, e2 = ps([[a2, 'x'], [b2, 'y']]) + ' = ' + c2;
-      var L = lcm(a1, a2), m1 = L / a1, m2 = L / a2, ny = m1 * b1 - m2 * b2, nc = m1 * c1 - m2 * c2;
+      var L = lcm(Math.abs(a1), Math.abs(a2)), m1 = L / Math.abs(a1), m2 = L / Math.abs(a2);
+      var A1 = m1 * a1, B1 = m1 * b1, C1 = m1 * c1, A2 = m2 * a2, B2 = m2 * b2, C2 = m2 * c2, flip = A1 === A2;
+      var F2 = flip ? [-A2, -B2, -C2] : [A2, B2, C2], By = B1 + F2[1], Cy = C1 + F2[2];
+      var line = function (A, B, C) { return MX.m(ps([[A, 'x'], [B, 'y']]) + ' = ' + num(C)); };
+      var times = function (m) { return m === 1 ? ' (leave it)' : ' (×' + m + ')'; };
+      var steps = [{ h: 'Line up the x’s, y’s, = signs and numbers', t: 'and write what you multiply each line by, to make the x’s the same number:<br>' + MX.m(e1) + times(m1) + '<br>' + MX.m(e2) + times(m2) },
+        { h: 'Multiply:', t: line(A1, B1, C1) + '<br>' + line(A2, B2, C2) }];
+      if (flip) steps.push({ h: 'Change the signs', t: 'of every term in the second line, so the x’s will cancel:<br>' + line(A1, B1, C1) + '<br>' + line(F2[0], F2[1], F2[2]) });
+      else steps.push({ h: 'The x’s already have opposite signs,', t: 'so they will cancel when you add.' });
+      steps.push({ h: 'Add the two lines', t: '(the x’s cancel): ' + MX.m(ps([[By, 'y']]) + ' = ' + num(Cy)) + (By !== 1 ? '<br>' + MX.m('y = frac(' + num(Cy) + ', ' + num(By) + ')') + '<br>' + MX.m('y = ' + y) : '') });
+      steps.push({ h: 'Put y = ' + num(y) + ' back into the first equation:', t: MX.m(e1) + '<br>' + MX.m(ps([[a1, 'x'], [b1 * y, '']]) + ' = ' + num(c1)) + '<br>' +
+        MX.m(ps([[a1, 'x']]) + ' = ' + num(c1) + ' ' + sgn(-b1 * y)) + ' (move it across, change the sign)<br>' + MX.m(ps([[a1, 'x']]) + ' = ' + num(c1 - b1 * y)) + (a1 !== 1 ? '<br>' + MX.m('x = frac(' + num(c1 - b1 * y) + ', ' + num(a1) + ')') + '<br>' + MX.m('x = ' + x) : '') });
+      steps.push({ h: 'Ans:', t: MX.m('x = ' + x) + ' and ' + MX.m('y = ' + y) });
       return { q: 'Solve the simultaneous equations ' + MX.m(e1) + ' and ' + MX.m(e2) + '.', spec: { kind: 'pair', vals: { x: x, y: y } }, show: MX.m('x = ' + x + ', y = ' + y),
         cp: [{ band: 'hi', kind: 'named', vals: { x: x, y: y }, why: 'You found one of the values' }, { band: 'lo', kind: 'sat', vals: { x: x, y: y }, not: [e1, e2], why: 'You combined the equations correctly' }],
-        hint: 'Multiply one or both equations so the x terms are the same, then subtract to cancel x.', placeholder: 'x = …, y = …',
-        steps: [{ h: 'Make the x terms the same:', t: (m1 === 1 ? 'keep equation 1 as it is: ' + MX.m(e1) : 'multiply every term in equation 1 by ' + num(m1) + ': ' + MX.m(ps([[L, 'x'], [m1 * b1, 'y']]) + ' = ' + m1 * c1)) + '. ' +
-            (m2 === 1 ? 'Keep equation 2 as it is: ' + MX.m(e2) : 'Multiply every term in equation 2 by ' + num(m2) + ': ' + MX.m(ps([[L, 'x'], [m2 * b2, 'y']]) + ' = ' + m2 * c2)) + '. Both now have ' + MX.m(L + 'x') + '.' },
-          { h: 'Subtract to get rid of x:', t: 'take the second from the first. The ' + MX.m(L + 'x') + ' terms cancel: ' + MX.m(ps([[m1 * b1, 'y']]) + ' - ' + (m2 * b2 < 0 ? '(' + ps([[m2 * b2, 'y']]) + ')' : ps([[m2 * b2, 'y']])) + ' = ' + m1 * c1 + ' - ' + paren(m2 * c2)) +
-            ', so ' + MX.m(ps([[ny, 'y']]) + ' = ' + nc) + '. Divide by ' + num(ny) + ': ' + MX.m('y = ' + y) + '.' },
-          { h: 'Put y back in:', t: 'in equation 1, ' + MX.m(ps([[a1, 'x']]) + ' ' + sgn(b1 * y) + ' = ' + c1) + ', so ' + MX.m(ps([[a1, 'x']]) + ' = ' + (c1 - b1 * y)) + ' and ' + MX.m('x = ' + x) + '.' },
-          { h: 'Check', t: 'in the second equation: ' + MX.m(a2 + '(' + x + ') + ' + paren(b2) + '(' + y + ') = ' + c2) + ' ✓' }] };
+        hint: 'Multiply one or both lines so the x’s are the same number. Change the signs of one line, then add so the x’s cancel.', placeholder: 'x = …, y = …',
+        steps: steps };
     }),
     S('simulWord', 'Simultaneous equations in context', 'Write two equations from a problem, then solve', function (r) {
       var t = ri(r, 0, 3), x, y, txt, e1, e2, names;
@@ -923,7 +932,7 @@
       }
       return { q: txt, spec: { kind: 'pair', vals: { x: x, y: y } }, show: MX.m('x = ' + x + ', y = ' + y), placeholder: 'x = …, y = …',
         cp: [{ band: 'hi', kind: 'named', vals: { x: x, y: y }, why: 'You found one of the values' }, { band: 'lo', kind: 'sat', vals: { x: x, y: y }, why: 'You wrote a correct equation' }],
-        hint: 'Write one equation for the totals of the two quantities and one for the cost (or legs, or difference).',
+        hint: 'Write one equation for the totals of the two quantities and one for the cost (or legs, or difference). Then multiply, change the signs of one line and add.',
         steps: wordSteps(t, x, y, e1, e2, t === 0 ? [d, n] : t === 1 ? [A, C] : [2, 4]) };
     }),
     S('longDiv', 'Long division in algebra', 'Divide a cubic by (x − a) or (2x − 1)', function (r) {

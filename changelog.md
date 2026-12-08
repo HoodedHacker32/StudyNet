@@ -1,5 +1,8 @@
 # StudyNet Changelog
 
+## v2026-12-08-v6 (Simultaneous equations in the class layout)
+- `simul` and `simulWord` worked steps now follow the Class Notebook method: multipliers written beside each line, multiply, change the signs of one line, add, then substitute back one line at a time; "Ans:". Notes examples redone the same way. Every displayed line checked true at the answer (600 questions). Cache v73, assets ?v=63.
+
 ## v2026-12-08-v5 (Maths worked steps in the class layout)
 - Worked steps now follow the layout in the class notes (Teams posts 24 Nov to 7 Dec): every answer ends "Ans:"; simplifying factorises "Top:" and "Bottom:" separately with the a × c split shown, then cancels; adding fractions shows the multiplied-out top before collecting; inequalities write the division as a fraction with the flipped sign; double inequalities write the step on all three parts, then each part over the number.
 - Self-test 31 skills x 300 seeds: 0 failures. Cache v72, assets ?v=62.
