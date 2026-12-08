@@ -1,5 +1,9 @@
 # StudyNet Changelog
 
+## v2026-12-08-v5 (Maths worked steps in the class layout)
+- Worked steps now follow the layout in the class notes (Teams posts 24 Nov to 7 Dec): every answer ends "Ans:"; simplifying factorises "Top:" and "Bottom:" separately with the a × c split shown, then cancels; adding fractions shows the multiplied-out top before collecting; inequalities write the division as a fraction with the flipped sign; double inequalities write the step on all three parts, then each part over the number.
+- Self-test 31 skills x 300 seeds: 0 failures. Cache v72, assets ?v=62.
+
 ## v2026-12-08-v4 (Calmer Non-stop algebra; custom 404)
 - Non-stop algebra learning path is now one skill at a time (no older skills mixed in), with a "n of 3 in a row" counter, a pause screen between skills and parts, and a one-line header. Mixed practice moved into "See the whole course".
 - New `404.html` (GitHub Pages serves it for missing addresses; a `<base>` keeps links working at any depth). Locked secret pages (`business.html`, the Non-stop course link) now show it instead of the dashboard.

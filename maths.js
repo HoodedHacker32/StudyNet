@@ -1106,7 +1106,7 @@
         ans = 'The child is ' + x + ' now.'; hint = 'Let the child’s age be x. Add ' + n6 + ' to <b>both</b> ages for “in ' + n6 + ' years”.';
       }
       steps.unshift({ h: 'Let:', t: letX + '.' });
-      steps.push({ h: 'Answer the question in a sentence:', t: ans });
+      steps.push({ h: 'Ans:', t: ans + ' (answer the question in a sentence)' });
       return { q: txt, spec: { kind: 'values', vals: [x] }, show: MX.m(String(x)) + unit + ' (' + ans + ')', placeholder: 'Type the answer, e.g. ' + (t === 4 ? '7' : 'x = 7'),
         hint: hint + ' Start with “Let x = …”.', steps: steps, cp: [] };
     }),
@@ -1125,8 +1125,9 @@
       if (bracket) steps.push({ h: 'Multiply out the bracket:', t: MX.m(lin(a, b)) + ' ' + sym(op) + ' ' + MX.m(R) });
       steps.push({ h: 'x terms to the left, numbers to the right', t: '(change side, change sign): ' + MX.m(ps([[a, 'x'], [-c, 'x']])) + ' ' + sym(op) + ' ' + MX.m(num(d) + ' ' + sgn(-b)) });
       steps.push({ h: 'Simplify:', t: MX.m(ps([[co, 'x']])) + ' ' + sym(op) + ' ' + MX.m(num(rhs)) });
-      steps.push(flip ? { h: 'Divide both sides by ' + num(co) + '.', t: 'It’s a <b>negative</b> number, so the sign <b>flips</b>: ' + sym(op) + ' becomes ' + sym(fin) + '. ' + MX.m(show) }
-        : { h: 'Divide both sides by ' + co + ':', t: (co === 1 ? 'nothing to divide. ' : '') + MX.m(show) });
+      if (co !== 1) steps.push(flip ? { h: 'Divide both sides by ' + num(co) + '.', t: 'It’s a <b>negative</b> number, so the sign <b>flips</b> (' + sym(op) + ' becomes ' + sym(fin) + '): ' + MX.m('x') + ' ' + sym(fin) + ' ' + MX.m('frac(' + num(rhs) + ', ' + num(co) + ')') }
+        : { h: 'Divide both sides by ' + co + ':', t: MX.m('x') + ' ' + sym(fin) + ' ' + MX.m('frac(' + num(rhs) + ', ' + co + ')') });
+      steps.push({ h: 'Ans:', t: MX.m(show) });
       steps.push({ h: 'On a number line:', t: (fin.length === 2 ? 'a <b>filled</b> dot at ' + num(k) + ' (it is included)' : 'an <b>empty</b> dot at ' + num(k) + ' (it is not included)') + ', with a heavy line going ' + (fin[0] === '<' ? 'left' : 'right') + ' (x ∈ ℝ).' });
       var lo = fin[0] === '>' ? k : null, hi = fin[0] === '<' ? k : null;
       return { q: 'Solve ' + MX.m(L) + ' ' + sym(op) + ' ' + MX.m(R) + ', ' + MX.m('x') + ' ∈ ℝ.', spec: { kind: 'ineq', v: 'x', lo: lo, loInc: fin === '>=', hi: hi, hiInc: fin === '<=' },
@@ -1142,9 +1143,11 @@
       var lowInc = a > 0 ? opL === '<=' : opR === '<=', highInc = a > 0 ? opR === '<=' : opL === '<=';
       var show = num(k1) + ' ' + (lowInc ? '≤' : '<') + ' x ' + (highInc ? '≤' : '<') + ' ' + num(k2);
       var steps = [{ h: 'Get x on its own, in the middle.', t: 'Whatever you do to one part, do to <b>all three</b> parts.' },
-        { h: (b > 0 ? 'Take ' + b + ' from' : 'Add ' + (-b) + ' to') + ' all three parts:', t: MX.m(num(L - b)) + ' ' + sym(opL) + ' ' + MX.m(ps([[a, 'x']])) + ' ' + sym(opR) + ' ' + MX.m(num(R - b)) },
-        a > 0 ? { h: 'Divide all three parts by ' + a + ':', t: MX.m(show) }
-          : { h: 'Divide all three parts by ' + a + '.', t: 'It’s negative, so both signs flip. ' + MX.m(num(k2)) + ' ' + (highInc ? '≥' : '>') + ' x ' + (lowInc ? '≥' : '>') + ' ' + MX.m(num(k1)) + ', which reads the same as ' + MX.m(show) + '.' },
+        { h: (b > 0 ? 'Take ' + b + ' from' : 'Add ' + (-b) + ' to') + ' all three parts:', t: MX.m(num(L) + ' ' + sgn(-b)) + ' ' + sym(opL) + ' ' + MX.m(mid + ' ' + sgn(-b)) + ' ' + sym(opR) + ' ' + MX.m(num(R) + ' ' + sgn(-b)) },
+        { h: 'Simplify:', t: MX.m(num(L - b)) + ' ' + sym(opL) + ' ' + MX.m(ps([[a, 'x']])) + ' ' + sym(opR) + ' ' + MX.m(num(R - b)) },
+        a > 0 ? { h: 'Divide all three parts by ' + a + ':', t: MX.m('frac(' + num(L - b) + ', ' + a + ')') + ' ' + sym(opL) + ' ' + MX.m('frac(' + a + 'x, ' + a + ')') + ' ' + sym(opR) + ' ' + MX.m('frac(' + num(R - b) + ', ' + a + ')') }
+          : { h: 'Divide all three parts by ' + a + '.', t: 'It’s negative, so both signs flip: ' + MX.m(num(k2)) + ' ' + (highInc ? '≥' : '>') + ' x ' + (lowInc ? '≥' : '>') + ' ' + MX.m(num(k1)) + ', which reads the same as ' + MX.m(show) + '.' },
+        { h: 'Ans:', t: MX.m(show) },
         { h: 'On a number line:', t: (lowInc ? 'filled' : 'empty') + ' dot at ' + num(k1) + ', ' + (highInc ? 'filled' : 'empty') + ' dot at ' + num(k2) + ', heavy line between them.' }];
       return { q: 'Solve ' + q + ', ' + MX.m('x') + ' ∈ ℝ.', spec: { kind: 'ineq', v: 'x', lo: k1, loInc: lowInc, hi: k2, hiInc: highInc },
         show: MX.m(show), keys: 'ineq', placeholder: 'e.g. -2 <= x < 3', hint: 'Do the same thing to all three parts until x is on its own in the middle.', steps: steps, cp: [] };
@@ -1197,9 +1200,14 @@
         var pp = nz(r, -6, 6), qq, a3 = pick(r, [2, 3, 4]), b3 = nz(r, -5, 5); do { qq = nz(r, -6, 6); b3 = nz(r, -5, 5); } while (qq === pp || gcd(a3, b3) !== 1 || a3 * qq === b3 || a3 * pp === b3);
         top = ps([[1, 'x^2'], [pp + qq, 'x'], [pp * qq, '']]); bot = expandTerms(br(lin(a3, b3)) + '*' + br(lin(1, qq)));
         ans = 'frac(' + lin(1, pp) + ', ' + lin(a3, b3) + ')'; degN = 1; degD = 1;
-        steps = [{ h: 'Factorise the top:', t: MX.m(top) + ' = ' + MX.m(br(lin(1, pp)) + br(lin(1, qq))) },
-          { h: 'Factorise the bottom', t: '(multiply ' + a3 + ' × ' + num(b3 * qq) + ' and split the middle term): ' + MX.m(bot) + ' = ' + MX.m(br(lin(a3, b3)) + br(lin(1, qq))) },
-          { h: 'Cancel', t: 'the matching bracket ' + MX.m(br(lin(1, qq))) + '.' }, { h: 'Answer:', t: MX.m(ans) }];
+        var Xq = br(lin(1, qq));
+        steps = [{ h: 'Factorise, then cancel.', t: 'Do the top and the bottom separately.' },
+          { h: 'Top:', t: MX.m(top) + ' → multiply to ' + num(pp * qq) + ', add to ' + num(pp + qq) + ': ' + num(qq) + ' and ' + num(pp) + '<br>' +
+            MX.m(ps([[1, 'x^2'], [qq, 'x'], [pp, 'x'], [pp * qq, '']])) + '<br>' + MX.m('x' + Xq + ' ' + sgn(pp) + Xq) + '<br>' + MX.m(br(lin(1, pp)) + Xq) },
+          { h: 'Bottom:', t: MX.m(bot) + ' → a × c = ' + a3 + ' × ' + num(b3 * qq) + ' = ' + num(a3 * b3 * qq) + '; multiply to ' + num(a3 * b3 * qq) + ', add to ' + num(a3 * qq + b3) + ': ' + num(a3 * qq) + ' and ' + num(b3) + '<br>' +
+            MX.m(ps([[a3, 'x^2'], [a3 * qq, 'x'], [b3, 'x'], [b3 * qq, '']])) + '<br>' + MX.m(a3 + 'x' + Xq + ' ' + sgn(b3) + Xq) + '<br>' + MX.m(br(lin(a3, b3)) + Xq) },
+          { h: 'Put them together and cancel', t: 'the ' + MX.m(Xq) + ' brackets: ' + MX.m('frac(' + br(lin(1, pp)) + Xq + ', ' + br(lin(a3, b3)) + Xq + ')') },
+          { h: 'Ans:', t: MX.m(ans) }];
       }
       return { q: 'Simplify ' + MX.m('frac(' + top + ', ' + bot + ')') + '.', spec: { kind: 'rational', expr: '(' + top + ')/(' + bot + ')', form: 'simplest', degN: degN, degD: degD },
         show: MX.m(ans), keys: 'frac', placeholder: 'e.g. (x - 4)/(4x - 1)', hint: 'Factorise the top and the bottom fully, then cancel any bracket (or letter) that is on both.', steps: steps, cp: [] };
@@ -1246,7 +1254,8 @@
         ans = 'frac(' + numer + ', ' + L + ')' + (gg > 1 ? ' = frac(' + lin(nx / gg, nc / gg) + ', ' + L / gg + ')' : '');
         steps = [{ h: 'Common denominator:', t: 'the LCM of ' + terms.map(function (o) { return o.d; }).join(', ') + ' is ' + L + '.' },
           { h: 'Multiply each top', t: 'by what its bottom goes into ' + L + ': ' + MX.m('frac(' + terms.map(function (o, j) { return (j ? (o.s < 0 ? ' - ' : ' + ') : '') + (L / o.d) + br(lin(o.a, o.b)); }).join('') + ', ' + L + ')') },
-          { h: 'Multiply out and collect:', t: MX.m('frac(' + numer + ', ' + L + ')') + (gg > 1 ? ' = ' + MX.m('frac(' + lin(nx / gg, nc / gg) + ', ' + L / gg + ')') : '') }];
+          { h: 'Multiply out the top:', t: MX.m('frac(' + ps([].concat.apply([], terms.map(function (o) { var m = L / o.d; return [[o.s * m * o.a, 'x'], [o.s * m * o.b, '']]; }))) + ', ' + L + ')') },
+          { h: 'Collect like terms. Ans:', t: MX.m('frac(' + numer + ', ' + L + ')') + (gg > 1 ? ' = ' + MX.m('frac(' + lin(nx / gg, nc / gg) + ', ' + L / gg + ')') : '') }];
         degD = 0; ans = gg > 1 ? 'frac(' + lin(nx / gg, nc / gg) + ', ' + L / gg + ')' : 'frac(' + numer + ', ' + L + ')';
       } else { // a/(x+p) ± b/(x+q)
         var a = ri(r, 1, 5), b = ri(r, 1, 5), p = nz(r, -5, 5), q, sg = pick(r, [1, -1]);
@@ -1257,8 +1266,8 @@
         ans = 'frac(' + numer2 + ', ' + br(lin(1, p)) + br(lin(1, q)) + ')';
         steps = [{ h: 'Common denominator:', t: 'multiply the bottoms: ' + MX.m(br(lin(1, p)) + br(lin(1, q))) + '.' },
           { h: 'Cross-multiply the tops:', t: MX.m('frac(' + a + br(lin(1, q)) + (sg < 0 ? ' - ' : ' + ') + b + br(lin(1, p)) + ', ' + br(lin(1, p)) + br(lin(1, q)) + ')') },
-          { h: 'Multiply out the top and collect:', t: MX.m(expandTerms(a + '*' + br(lin(1, q)))) + ' ' + (sg < 0 ? '−' : '+') + ' ' + MX.m(br(expandTerms(b + '*' + br(lin(1, p))))) + ' = ' + MX.m(numer2) },
-          { h: 'Answer:', t: MX.m(ans) + '. You can leave the bottom in brackets.' }];
+          { h: 'Multiply out the top:', t: MX.m('frac(' + ps([[a, 'x'], [a * q, ''], [sg * b, 'x'], [sg * b * p, '']]) + ', ' + br(lin(1, p)) + br(lin(1, q)) + ')') },
+          { h: 'Ans:', t: MX.m(ans) + ' (collect the top; leave the bottom in brackets)' }];
         degD = 2;
       }
       return { q: 'Write ' + MX.m(Q) + ' as a single fraction.', spec: { kind: 'rational', expr: expr, form: 'single', degN: 1, degD: degD }, show: MX.m(ans), keys: 'frac',
@@ -1291,7 +1300,7 @@
     var g = s.gen;
     s.gen = function (r) { // typographic minus in the worked steps
       var o = g(r), fix = function (x) { return typeof x === 'string' ? x.replace(/(^|[\s(:])-(?=\d)/g, '$1−') : x; };
-      o.steps = o.steps.map(function (st) { return typeof st === 'string' ? fix(st) : { h: fix(st.h), t: fix(st.t) }; });
+      o.steps = o.steps.map(function (st) { return typeof st === 'string' ? fix(st) : { h: st.h === 'Answer:' ? 'Ans:' : fix(st.h), t: fix(st.t) }; });
       o.q = fix(o.q);
       return o;
     };
